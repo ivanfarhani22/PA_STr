@@ -27,6 +27,18 @@ def load_utmb_raw(path: Optional[Union[str, Path]] = None) -> pd.DataFrame:
     return pd.read_csv(target_path)
 
 
+def load_external_protocol(
+    dataset_name: str,
+    path: Optional[Union[str, Path]] = None,
+) -> pd.DataFrame:
+    """Memuat satu dataset eksternal untuk audit/validasi, bukan untuk pelatihan."""
+    if path is not None:
+        target_path = Path(path)
+    else:
+        target_path = PATHS.external_dir / dataset_name
+    return pd.read_csv(target_path)
+
+
 def load_clean_activities(path: Optional[Union[str, Path]] = None) -> pd.DataFrame:
     """Memuat data aktivitas yang sudah dibersihkan."""
     target_path = Path(path) if path else PATHS.clean_activities

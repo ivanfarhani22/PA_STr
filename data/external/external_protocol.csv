@@ -1,0 +1,4 @@
+dataset,purpose,rows,target_column,distance_column,elevation_column,finisher_count,dnf_count,training_features_available,usable_as_individual_training_data,usable_as_external_evidence,caveat
+boston_2019,Road marathon external benchmark,26651,finish_time_sec,distance_km,missing,,,False,False,True,Missing 4-week training features; cannot be a training or equivalent individual prediction benchmark without feature reconstruction.
+nbk,Cross-distance external comparison,17777,finish_time_sec,distance_km,missing,,,False,False,True,Missing 4-week training features; cannot be a training or equivalent individual prediction benchmark without feature reconstruction.
+utmb_2017,Trail finisher/DNF evidence,2535,finish_time_sec,missing,missing,1687.0,848.0,False,False,True,Missing 4-week training features; cannot be a training or equivalent individual prediction benchmark without feature reconstruction.

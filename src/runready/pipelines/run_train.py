@@ -13,6 +13,11 @@ from runready.models.baselines import baseline_calibrated, riegel_approx
 from runready.evaluation.metrics import evaluate_regression, evaluate_per_distance
 from runready.evaluation.calibration import evaluate_calibration
 from runready.readiness import ReadinessCalculator
+from runready.evaluation.external_validation import (
+    create_external_protocol,
+    create_external_validation_status,
+    create_external_benchmarks,
+)
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
 logger = logging.getLogger("runready.pipelines")
@@ -69,6 +74,13 @@ def run_train_pipeline() -> None:
 
 def run_external_pipeline() -> None:
     logger.info("Menjalankan pipeline validasi eksternal (Dataset Maraton)...")
+    protocol = create_external_protocol()
+    status = create_external_validation_status()
+    benchmarks = create_external_benchmarks()
+    logger.info("\nProtocol data eksternal:\n" + protocol.to_string(index=False))
+    logger.info("\nStatus validasi eksternal:\n" + status.to_string(index=False))
+    logger.info("\nRingkasan pembanding eksternal:\n" + benchmarks.to_string(index=False))
+
     split_df = load_features_split()
     tr = split_df[split_df.split == "train"].reset_index(drop=True)
     RED = list(FEATURE_CONFIG.reduced_features)

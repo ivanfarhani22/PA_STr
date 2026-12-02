@@ -2,6 +2,7 @@
 
 from runready.data.loaders import (
     load_clean_activities,
+    load_external_protocol,
     load_features,
     load_features_split,
     load_kaggle_raw,
@@ -14,6 +15,7 @@ from runready.data.loaders import (
 
 __all__ = [
     "load_kaggle_raw",
+    "load_external_protocol",
     "load_marathon_raw",
     "load_utmb_raw",
     "load_clean_activities",

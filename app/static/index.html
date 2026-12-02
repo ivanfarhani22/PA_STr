@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RunReady MVP</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f7fb; color: #172033; }
+    main { max-width: 760px; margin: 32px auto; padding: 24px; background: white; border-radius: 12px; box-shadow: 0 8px 28px #dce3ec; }
+    form { display: grid; gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    fieldset { border: 1px solid #d7dfeb; border-radius: 10px; padding: 16px; }
+    legend { padding: 0 8px; font-weight: 700; }
+    label { display: grid; gap: 6px; font-weight: 600; }
+    input, select, button { padding: 10px; border: 1px solid #bcc7d6; border-radius: 7px; }
+    button { background: #1769aa; color: white; border: 0; cursor: pointer; font-weight: 700; }
+    #result, #actualBox { margin-top: 18px; padding: 16px; background: #eef5ff; border-radius: 8px; }
+    #result:empty, #actualBox:empty { display: none; }
+    .warning { color: #9b2c2c; }
+    @media (max-width: 640px) {
+      main { margin: 12px; padding: 16px; }
+      .grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Prediksi Kesiapan Pelari</h1>
+    <form id="predictionForm">
+      <fieldset>
+        <legend>1. Riwayat latihan 4 minggu</legend>
+        <p><small>Gunakan ringkasan 28 hari terakhir dari Strava. Nilai kilometer/minggu dan pace akan dihitung otomatis.</small></p>
+        <div class="grid">
+          <label>Total jarak 28 hari (km)
+            <input id="totalDistance28" type="number" step="0.1" min="0.1" required>
+          </label>
+          <label>Rata-rata jarak per minggu (km) — 28 hari ÷ 4
+            <input id="kmPerWeek" name="km_wk_4w" type="number" step="0.1" readonly required>
+            <small>Total jarak 28 hari ÷ 4 minggu.</small>
+          </label>
+          <label>Total waktu berlari 28 hari
+            <div class="time-grid">
+              <input id="totalHours" type="number" step="1" min="0" value="0" aria-label="Jam" required>
+              <input id="totalMinutes" type="number" step="1" min="0" max="59" value="0" aria-label="Menit" required>
+            </div>
+            <small>Masukkan jam dan menit, misalnya 12 jam 30 menit.</small>
+          </label>
+          <label>Pace rata-rata (menit/km)
+            <input id="paceDisplay" type="text" readonly placeholder="Otomatis">
+            <input id="paceValue" name="pace_4w" type="hidden" required>
+            <small>Total waktu ÷ total jarak dalam 28 hari.</small>
+          </label>
+          <label>Total elevasi (m) <input name="elev_4w" type="number" step="1" min="0" required></label>
+          <label>Jumlah sesi <input name="n_4w" type="number" step="1" min="1" required></label>
+          <label>Lari terjauh (km) <input name="longest_4w" type="number" step="0.1" min="0.1" required></label>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>2. Data lomba</legend>
+        <div class="grid">
+          <label>Jenis lomba
+            <select id="raceType" name="race_type" required>
+              <option value="road">Road</option>
+              <option value="trail">Trail</option>
+            </select>
+          </label>
+          <label>Jarak lomba (km) <input name="race_distance_km" type="number" step="0.1" min="0.1" required></label>
+          <label id="elevationField">Elevasi lomba (m)
+            <input id="raceElev" name="race_elev_m" type="number" step="1" min="0" value="0">
+          </label>
+          <label>Cut-Off Time (menit) <input name="cot_minutes" type="number" step="1" min="1" required></label>
+        </div>
+      </fieldset>
+      <button type="submit">Hitung Prediksi</button>
+    </form>
+    <section id="result"></section>
+    <section id="actualBox"></section>
+    <p><a href="/api/predictions/export">Ekspor data lapangan ke CSV</a></p>
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>

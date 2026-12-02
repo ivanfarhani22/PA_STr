@@ -1,0 +1,8 @@
+dataset,group,n,mean_finish_min,median_finish_min,mean_pace_min_km,finisher_count,dnf_count,model_validation
+boston_2019,42.195 km,26651,233.00095305992272,225.56666666666666,5.522003864437082,26651,0,Not applicable: missing 4-week training features
+nbk,2.5 km,121,24.3530303030303,23.833333333333332,9.741212121212122,121,0,Distribution/comparison only: missing 4-week training features
+nbk,5 km,11858,48.30207595434867,47.78333333333333,9.660415190869736,11858,0,Distribution/comparison only: missing 4-week training features
+nbk,10 km,3515,76.85371266002845,70.9,7.6853712660028455,3515,0,Distribution/comparison only: missing 4-week training features
+nbk,11 km,2024,99.95114459815547,98.65833333333333,9.086467690741406,2024,0,Distribution/comparison only: missing 4-week training features
+nbk,21 km,259,126.80881595881597,120.8,6.038515045657903,259,0,Distribution/comparison only: missing 4-week training features
+utmb_2017,UTMB 2017 finisher/DNF,2535,2357.673216755582,2450.483333333333,,1687,848,Trail evidence only: no individual 4-week training features

@@ -13,6 +13,7 @@ class DataPaths:
     """Path file data dan artefak model."""
     raw_dir: Path = BASE_DIR / "data" / "raw"
     processed_dir: Path = BASE_DIR / "data" / "processed"
+    external_dir: Path = BASE_DIR / "data" / "external"
     models_dir: Path = BASE_DIR / "models"
     reports_dir: Path = BASE_DIR / "reports"
     figures_dir: Path = BASE_DIR / "reports" / "figures"

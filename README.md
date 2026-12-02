@@ -20,6 +20,7 @@ proyek-akhir/
 ├─ tests/                    # Unit test pytest
 ├─ reports/                  # Laporan tabel CSV & grafik figures/
 ├─ data/                     # raw/ dan processed/
+│  └─ external/              # dataset pembanding eksternal; tidak masuk training
 ├─ models/                   # final_model.pkl & residuals_rel.npy
 └─ app/                      # Kosong (disiapkan untuk FastAPI nanti)
 ```
@@ -38,6 +39,51 @@ proyek-akhir/
    python -m runready.pipelines.run_clean
    python -m runready.pipelines.run_train
    ```
+
+## Isi Notebook 01-07
+Notebook disusun berurutan dari pemeriksaan data sampai evaluasi bukti trail:
+
+- `01_eda_dataset.ipynb`: profil data mentah, missing value, distribusi pace/jarak/elevasi, dan cakupan waktu.
+- `02_cleaning_dan_label.ipynb`: dampak cleaning, perbandingan sebelum/sesudah, serta sensitivitas ambang label proxy.
+- `03_feature_engineering.ipynb`: rekonstruksi tabel fitur, perbandingan jendela latihan, dan audit batas waktu fitur.
+- `04_modeling_dan_evaluasi.ipynb`: GroupKFold per atlet, test holdout, pembanding baseline, aktual-vs-prediksi, residual, MAE per kategori, dan learning curve.
+- `05_validasi_eksternal_maraton.ipynb`: benchmark transfer ke data maraton eksternal dengan fitur yang tersedia dan sepadan.
+- `06_kesiapan_dan_kalibrasi.ipynb`: kalibrasi probabilitas kesiapan terhadap COT dan contoh `PredictionService`.
+- `07_utmb_trail_evidence.ipynb`: evaluasi event-level trail serta ringkasan finisher/DNF UTMB 2017.
+
+Target internal merupakan label proxy, bukan hasil lomba terverifikasi. Dataset Boston/NBK tidak memiliki riwayat latihan 4 minggu yang diperlukan untuk prediksi individual; gunakan hanya sebagai bukti pembanding, bukan validasi setara.
+
+Jalankan notebook dari atas ke bawah; grafik PNG tersimpan di `reports/figures/`.
+Contoh menjalankan notebook modeling dari terminal:
+```bash
+python -m jupyter nbconvert --to notebook --execute --inplace notebooks/04_modeling_dan_evaluasi.ipynb
+```
+
+## Menjalankan MVP Web
+1. Pasang dependensi:
+   ```bash
+   python -m pip install -e .
+   python -m pip install fastapi uvicorn
+   ```
+2. Jalankan aplikasi:
+   ```bash
+   python -m uvicorn app.main:app --reload
+   ```
+3. Buka `http://127.0.0.1:8000`.
+4. API dokumentasi tersedia di `http://127.0.0.1:8000/docs`.
+
+MVP menyimpan prediksi dan waktu finis aktual pada
+`data/field_predictions.sqlite3`. Hasil aktual dapat dicatat melalui form
+halaman utama atau endpoint `PATCH /api/predictions/{id}/actual`.
+
+## Data Eksternal
+Data Boston, NBK, dan UTMB berada di `data/external/` dan diperlakukan sebagai
+data validasi/pembanding, bukan data pelatihan. Ketiganya tidak memiliki fitur
+riwayat aktivitas 4 minggu yang digunakan model utama, sehingga metrik MAE,
+RMSE, MAPE, dan R-Squared tidak boleh dihitung pada fitur yang tidak setara.
+Protocol dan status validasinya dihasilkan di:
+- `data/external/external_protocol.csv`
+- `reports/external_validation_status.csv`
 
 ## Keterbatasan
 - **Label Proxy**: Menggunakan aturan heuristik (jarak standar + speedup 8%) karena ketiadaan label lomba langsung pada dataset utama Kaggle.

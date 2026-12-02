@@ -10,6 +10,8 @@ from runready.data.loaders import load_features_split, load_clean_activities
 from runready.data.cleaning import clean_kaggle_activities
 from runready.readiness import ReadinessCalculator
 from runready.service import PredictionService
+from runready.evaluation.external_validation import create_external_protocol
+from runready.evaluation.external_validation import create_external_protocol
 
 
 def test_cleaning_numbers():
@@ -64,7 +66,7 @@ def test_readiness_logic():
 
 
 def test_prediction_service():
-    """Uji PredictionService memberikan flag out-of-range untuk km_effort tinggi."""
+    """Uji PredictionService memberikan flag out-of-range untuk lomba dengan elevasi tinggi."""
     if not PATHS.final_model.exists() or not PATHS.residuals_rel.exists():
         pytest.skip("Artefak model belum dilatih.")
 
@@ -74,9 +76,78 @@ def test_prediction_service():
 
     feats = {f: sample_row[f] for f in FEATURE_CONFIG.full_features}
     # Ubah km_effort jadi tinggi untuk memicu out-of-range flag
-    feats["km_effort"] = 70.0
+    feats["race_elev_m"] = 7000.0
 
     res = service.predict_readiness(feats, cot_min=240.0)
     assert res.out_of_training_range is True
     assert res.warning_message is not None
     assert 0.0 <= res.readiness_pct <= 100.0
+
+
+def test_external_protocol_marks_training_features_unavailable(tmp_path):
+    """Data pembanding eksternal tidak boleh ditandai sebagai data pelatihan individu."""
+    protocol_path = tmp_path / "external_protocol.csv"
+    protocol = create_external_protocol(protocol_path)
+
+    assert set(protocol["dataset"]) == {"boston_2019", "nbk", "utmb_2017"}
+    assert (protocol["training_features_available"] == False).all()
+    assert (protocol["usable_as_individual_training_data"] == False).all()
+
+
+def test_mvp_prediction_api_and_actual_finish():
+    """Uji endpoint MVP menyimpan prediksi dan waktu finis aktual."""
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    response = client.post(
+        "/api/predict",
+        json={
+            "race_type": "road",
+            "km_wk_4w": 30,
+            "pace_4w": 5.5,
+            "elev_4w": 1200,
+            "n_4w": 4,
+            "longest_4w": 15,
+            "race_distance_km": 21,
+            "cot_minutes": 150,
+        },
+    )
+    assert response.status_code == 200
+    prediction = response.json()
+    assert prediction["estimated_finish_time_min"] > 0
+    assert 0 <= prediction["readiness_pct"] <= 100
+
+    actual = client.patch(
+        f"/api/predictions/{prediction['id']}/actual",
+        json={"actual_finish_minutes": 145},
+    )
+    assert actual.status_code == 200
+
+
+def test_mvp_trail_warning_and_csv_export():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    response = client.post(
+        "/api/predict",
+        json={
+            "race_type": "trail",
+            "km_wk_4w": 22,
+            "pace_4w": 7,
+            "elev_4w": 150,
+            "n_4w": 4,
+            "longest_4w": 6,
+            "race_distance_km": 5,
+            "race_elev_m": 10,
+            "cot_minutes": 90,
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["out_of_training_range"] is True
+    assert "tidak andal" in response.json()["warning_message"]
+
+    export_response = client.get("/api/predictions/export")
+    assert export_response.status_code == 200
+    assert export_response.headers["content-type"].startswith("text/csv")
