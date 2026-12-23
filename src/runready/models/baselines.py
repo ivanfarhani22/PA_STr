@@ -5,12 +5,13 @@ import pandas as pd
 from sklearn.linear_model import LinearRegression
 
 
-def baseline_calibrated(df: pd.DataFrame) -> np.ndarray:
-    """Baseline pace x jarak terkalibrasi linier."""
-    x = (df["pace_4w"] * df["race_distance_km"]).to_frame("x")
-    y = df["target_finish_min"]
-    base = LinearRegression().fit(x, y)
-    return base.predict(x)
+def baseline_calibrated(train_df: pd.DataFrame, test_df: pd.DataFrame) -> np.ndarray:
+    """Baseline pace x jarak dengan kalibrasi yang hanya dipelajari dari data train."""
+    x_train = (train_df["pace_4w"] * train_df["race_distance_km"]).to_frame("x")
+    y_train = train_df["target_finish_min"]
+    x_test = (test_df["pace_4w"] * test_df["race_distance_km"]).to_frame("x")
+    base = LinearRegression().fit(x_train, y_train)
+    return base.predict(x_test)
 
 
 def riegel_approx(df: pd.DataFrame) -> np.ndarray:

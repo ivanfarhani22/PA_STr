@@ -1,6 +1,6 @@
 """Modul pelatihan model dan out-of-fold (OOF) cross-validation."""
 
-from typing import Dict, Tuple
+from typing import Any, List, Optional, Tuple
 import numpy as np
 import pandas as pd
 from sklearn.base import clone
@@ -10,7 +10,7 @@ from runready.models.registry import get_model
 
 
 def oof_predict(
-    model: Any, df: pd.DataFrame, features: List[str] if False else list, n_splits: int = 5
+    model: Any, df: pd.DataFrame, features: List[str], n_splits: int = 5
 ) -> np.ndarray:
     """Melakukan prediksi Out-of-Fold (OOF) menggunakan GroupKFold per athlete_id.
     Target regresi dilatih pada pace (menit/km), lalu dikalikan jarak lomba."""
@@ -35,7 +35,7 @@ def oof_predict(
 
 
 def fit_final_model(
-    df: pd.DataFrame, model_name: str = "LinReg", features: List[str] = None
+    df: pd.DataFrame, model_name: str = "LinReg", features: Optional[List[str]] = None
 ) -> Tuple[Any, np.ndarray]:
     """Melatih model final pada seluruh data train dan menghitung residual relatif OOF."""
     model = get_model(model_name)

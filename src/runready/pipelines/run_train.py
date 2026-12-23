@@ -57,7 +57,7 @@ def run_train_pipeline() -> None:
         })
 
     # Baseline terkalibrasi
-    bp = baseline_calibrated(te)
+    bp = baseline_calibrated(tr, te)
     rows.append({"model": "Baseline terkalibrasi", **{f"TEST_{k}": v for k, v in evaluate_regression(te["target_finish_min"], bp).items()}})
 
     df_res = pd.DataFrame(rows).round(2)

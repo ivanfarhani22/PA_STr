@@ -21,9 +21,12 @@ class DataPaths:
     kaggle_raw: Path = BASE_DIR / "data" / "raw" / "standard_kaggle.csv"
     marathon_raw: Path = BASE_DIR / "data" / "raw" / "standard_marathon.csv"
     utmb_raw: Path = BASE_DIR / "data" / "raw" / "standard_utmb_races.csv"
+    strava_raw: Path = BASE_DIR / "data" / "strava" / "dataset_aktivitas_kilian_jornet.csv"
 
     clean_activities: Path = BASE_DIR / "data" / "processed" / "activities_clean.csv"
     race_labels: Path = BASE_DIR / "data" / "processed" / "race_labels.csv"
+    strava_clean_activities: Path = BASE_DIR / "data" / "processed" / "strava_activities_clean.csv"
+    strava_proxy_labels: Path = BASE_DIR / "data" / "processed" / "strava_race_proxy_labels.csv"
     features: Path = BASE_DIR / "data" / "processed" / "features.csv"
     features_split: Path = BASE_DIR / "data" / "processed" / "features_split.csv"
 

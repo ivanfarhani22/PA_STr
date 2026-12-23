@@ -15,6 +15,28 @@ def load_kaggle_raw(path: Optional[Union[str, Path]] = None) -> pd.DataFrame:
     return pd.read_csv(target_path, parse_dates=["timestamp"])
 
 
+def load_strava_raw(path: Optional[Union[str, Path]] = None) -> pd.DataFrame:
+    """Memuat ekspor aktivitas Strava mentah."""
+    target_path = Path(path) if path else PATHS.strava_raw
+    return pd.read_csv(target_path)
+
+
+def load_strava_clean_activities(
+    path: Optional[Union[str, Path]] = None,
+) -> pd.DataFrame:
+    """Memuat aktivitas Strava yang sudah dinormalisasi."""
+    target_path = Path(path) if path else PATHS.strava_clean_activities
+    return pd.read_csv(target_path, parse_dates=["timestamp"])
+
+
+def load_strava_proxy_labels(
+    path: Optional[Union[str, Path]] = None,
+) -> pd.DataFrame:
+    """Memuat label proxy aktivitas terbaik Strava."""
+    target_path = Path(path) if path else PATHS.strava_proxy_labels
+    return pd.read_csv(target_path, parse_dates=["race_date"])
+
+
 def load_marathon_raw(path: Optional[Union[str, Path]] = None) -> pd.DataFrame:
     """Memuat data mentah marathon eksternal."""
     target_path = Path(path) if path else PATHS.marathon_raw

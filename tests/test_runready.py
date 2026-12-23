@@ -8,6 +8,12 @@ from pathlib import Path
 from runready.config import PATHS, FEATURE_CONFIG
 from runready.data.loaders import load_features_split, load_clean_activities
 from runready.data.cleaning import clean_kaggle_activities
+from runready.data.strava import (
+    StravaConfig,
+    build_strava_proxy_labels,
+    normalize_strava_activities,
+)
+from runready.models.baselines import baseline_calibrated
 from runready.readiness import ReadinessCalculator
 from runready.service import PredictionService
 from runready.evaluation.external_validation import create_external_protocol
@@ -63,6 +69,26 @@ def test_readiness_logic():
     assert calc.get_category(60.0) == "Cukup Siap"
     assert calc.get_category(30.0) == "Kurang Siap"
     assert calc.get_category(10.0) == "Belum Siap"
+
+
+def test_calibrated_baseline_fits_training_data_only():
+    train = pd.DataFrame(
+        {
+            "pace_4w": [5.0, 6.0, 7.0],
+            "race_distance_km": [10.0, 10.0, 10.0],
+            "target_finish_min": [55.0, 66.0, 77.0],
+        }
+    )
+    test = pd.DataFrame(
+        {
+            "pace_4w": [8.0],
+            "race_distance_km": [10.0],
+        }
+    )
+
+    prediction = baseline_calibrated(train, test)
+
+    assert prediction[0] == pytest.approx(88.0)
 
 
 def test_prediction_service():
@@ -151,3 +177,156 @@ def test_mvp_trail_warning_and_csv_export():
     export_response = client.get("/api/predictions/export")
     assert export_response.status_code == 200
     assert export_response.headers["content-type"].startswith("text/csv")
+
+
+def test_home_page_disables_cache():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    response = TestClient(app).get("/")
+
+    assert response.status_code == 200
+    assert response.headers["cache-control"] == "no-store"
+
+
+def test_strava_normalization_and_proxy_labels():
+    raw = pd.DataFrame(
+        [
+            {
+                "activity_id": "trail-slower",
+                "date": "2025-12-01",
+                "sport_type": "Trail Run",
+                "activity_title": "Trail Run",
+                "distance_km": 10.0,
+                "moving_time_sec": 3600,
+                "elev_gain_m": 500.0,
+                "pace_reported_min_km": "7:39",
+            },
+            {
+                "activity_id": "trail-best",
+                "date": "2025-12-08",
+                "sport_type": "Trail Run",
+                "activity_title": "Trail Run",
+                "distance_km": 10.1,
+                "moving_time_sec": 3300,
+                "elev_gain_m": 300.0,
+                "pace_reported_min_km": "",
+            },
+            {
+                "activity_id": "road",
+                "date": "2025-12-09",
+                "sport_type": "Run",
+                "activity_title": "Morning Run",
+                "distance_km": 10.0,
+                "moving_time_sec": 3000,
+                "elev_gain_m": 0.0,
+                "pace_reported_min_km": "",
+            },
+            {
+                "activity_id": "treadmill",
+                "date": "2025-12-10",
+                "sport_type": "Treadmill Run",
+                "activity_title": "Treadmill 10%",
+                "distance_km": 10.0,
+                "moving_time_sec": 2400,
+                "elev_gain_m": None,
+                "pace_reported_min_km": "",
+            },
+            {
+                "activity_id": "ride",
+                "date": "2025-12-11",
+                "sport_type": "Virtual Ride",
+                "activity_title": "Zwift",
+                "distance_km": 50.0,
+                "moving_time_sec": 3600,
+                "elev_gain_m": 1000.0,
+                "pace_reported_min_km": "",
+            },
+        ]
+    )
+
+    config = StravaConfig(athlete_id="ATH_TEST")
+    activities = normalize_strava_activities(raw, config=config)
+    labels = build_strava_proxy_labels(activities, config=config)
+
+    assert len(activities) == 5
+    assert activities.loc[
+        activities["activity_id"] == "trail-slower", "pace_reported_min_km"
+    ].iloc[0] == pytest.approx(7.65)
+    assert activities.loc[
+        activities["activity_id"] == "trail-slower", "pace_reported_raw"
+    ].iloc[0] == "7:39"
+    assert "date_only_timestamp" in activities.loc[
+        activities["activity_id"] == "trail-slower", "quality_flags"
+    ].iloc[0]
+    assert not activities.loc[
+        activities["activity_id"] == "ride", "is_running"
+    ].iloc[0]
+    trail_label = labels[labels["surface"] == "trail"].iloc[0]
+    assert trail_label["activity_id"] == "trail-slower"
+    assert trail_label["race_type_std"] == "10K"
+    assert trail_label["standard_distance_km"] == 10.0
+    assert trail_label["label_type"] == "proxy_best_activity"
+    assert set(labels["surface"]) == {"trail", "road_or_unspecified"}
+
+
+def test_strava_distance_class_maps_utmb_20k_to_hm_and_leaves_endurance_manual():
+    raw = pd.DataFrame(
+        [
+            {
+                "activity_id": "twenty-k",
+                "date": "2025-12-01",
+                "sport_type": "Trail Run",
+                "activity_title": "Trail Run",
+                "distance_km": 20.0,
+                "moving_time_sec": 7200,
+                "elev_gain_m": 1000,
+            }
+        ]
+    )
+
+    activities = normalize_strava_activities(raw)
+
+    assert activities.loc[0, "distance_class"] == "HM"
+    assert activities.loc[0, "label_type"] == "unlabeled_activity"
+
+
+def test_strava_verified_race_supersedes_proxy_in_same_surface_category():
+    raw = pd.DataFrame(
+        [
+            {
+                "activity_id": "verified-utmb",
+                "date": "2025-12-01",
+                "sport_type": "Trail Run",
+                "activity_title": "UTMB race",
+                "distance_km": 20.0,
+                "moving_time_sec": 7200,
+                "elev_gain_m": 1000,
+                "race_verified": "true",
+                "race_framework": "UTMB",
+                "race_class_original": "UTMB 20K",
+                "official_finish_time_min": 125.0,
+            },
+            {
+                "activity_id": "proxy-hm",
+                "date": "2025-12-10",
+                "sport_type": "Trail Run",
+                "activity_title": "Trail Run",
+                "distance_km": 21.1,
+                "moving_time_sec": 8000,
+                "elev_gain_m": 900,
+            },
+        ]
+    )
+
+    activities = normalize_strava_activities(raw)
+    labels = build_strava_proxy_labels(activities)
+
+    assert len(labels) == 1
+    assert labels.loc[0, "activity_id"] == "verified-utmb"
+    assert labels.loc[0, "race_type_std"] == "HM"
+    assert labels.loc[0, "label_type"] == "verified_race_result"
+    assert labels.loc[0, "finish_time_min"] == 125.0
+    assert labels.loc[0, "finish_time_source"] == "official_result"
+    assert labels.loc[0, "race_framework"] == "UTMB"
+    assert labels.loc[0, "is_proxy"] == False

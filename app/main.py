@@ -23,4 +23,7 @@ app.include_router(router)
 
 @app.get("/")
 def index():
-    return FileResponse(static_dir / "index.html")
+    return FileResponse(
+        static_dir / "index.html",
+        headers={"Cache-Control": "no-store"},
+    )

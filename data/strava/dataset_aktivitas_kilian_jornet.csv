@@ -1,0 +1,51 @@
+﻿activity_id,date,device_platform,location,activity_title,sport_type,distance_km,elev_gain_m,moving_time_hms,pace_reported_min_km,calories,local_legend,achievement,treadmill_incline_pct,notes,moving_time_sec,moving_time_min,day_of_week,is_indoor_virtual,is_running,is_trail_or_mountain,avg_speed_kmh,pace_calc_min_km,pace_calc_mmss,elev_gain_per_km,avg_gradient_pct,vertical_speed_m_per_h,has_elevation_data
+16746899679,2025-12-15,Zwift Run,,Treadmill - uphill,Treadmill Run,6.44,1382.0,1:00:00,,,,,,Waktu dibulatkan menit; kemiringan ~25% (dari komentar pengguna lain),3600,60.0,Monday,1,1,0,6.44,9.32,9:19,214.6,21.46,1382.0,1
+16748979393,2025-12-15,COROS APEX 4,"Rauma, Norway",Afternoon Trail Run,Trail Run,10.46,493.0,1:01:00,,,,,,Waktu dibulatkan menit,3660,61.0,Monday,0,1,1,10.29,5.83,5:50,47.1,4.71,484.9,1
+16758249487,2025-12-16,COROS APEX 4,"Rauma, Norway",Lunch Trail Run,Trail Run,23.29,1895.0,2:57:00,,,"GrisetStiStart, Innfjorden",,,Waktu dibulatkan menit,10620,177.0,Tuesday,0,1,1,7.89,7.6,7:36,81.4,8.14,642.4,1
+16766448215,2025-12-17,COROS APEX 4,"Rauma, Norway",Morning Trail Run,Trail Run,12.9,2366.0,2:32:00,,,,,,Waktu dibulatkan menit,9120,152.0,Wednesday,0,1,1,5.09,11.78,11:47,183.4,18.34,933.9,1
+16766926229,2025-12-17,COROS APEX 4,"Rauma, Norway",Afternoon Trail Run,Trail Run,2.84,,0:21:45,7:39,,,,,Kemungkinan sesi pendek/recovery,1305,21.75,Wednesday,0,1,1,7.83,7.66,7:40,,,,0
+16775236281,2025-12-18,Zwift,,Zwift - hypoxia,Virtual Ride,46.59,1707.0,3:01:00,,,,,,Sesi hipoksia; waktu dibulatkan menit,10860,181.0,Thursday,1,0,0,15.44,,,36.6,3.66,565.9,1
+16782925230,2025-12-19,Zwift,,Zwift - heat,Virtual Ride,13.74,728.0,0:56:55,,,,,,Sesi heat,3415,56.92,Friday,1,0,0,14.48,,,53.0,5.3,767.4,1
+16786371589,2025-12-19,COROS APEX 4,"Rauma, Norway",Lunch Trail Run,Trail Run,23.19,1515.0,2:56:00,,,"Halv Grisetbakke, Innfjorden",,,Waktu dibulatkan menit,10560,176.0,Friday,0,1,1,7.91,7.59,7:35,65.3,6.53,516.5,1
+16796690812,2025-12-20,COROS APEX 4,"Rauma, Norway",Afternoon Trail Run,Trail Run,11.44,557.0,1:02:00,,,,,,Waktu dibulatkan menit,3720,62.0,Saturday,0,1,1,11.07,5.42,5:25,48.7,4.87,539.0,1
+16799426669,2025-12-21,Zwift,,Zwift - hypoxia,Virtual Ride,18.0,1058.0,1:13:00,,,,,,Sesi hipoksia; waktu dibulatkan menit,4380,73.0,Sunday,1,0,0,14.79,,,58.8,5.88,869.6,1
+16812982778,2025-12-22,COROS APEX 4,"Rauma, Norway",Lunch Trail Run,Trail Run,23.57,1547.0,2:32:00,,,,,,Waktu dibulatkan menit,9120,152.0,Monday,0,1,1,9.3,6.45,6:27,65.6,6.56,610.7,1
+16820764750,2025-12-23,COROS APEX 4,"Rauma, Norway",Afternoon Romsdalshorn,Mountaineering/Hike,4.18,883.0,1:56:00,,,,,,Aktivitas gunung (jenis pasti tidak tertera); waktu dibulatkan menit,6960,116.0,Tuesday,0,0,1,2.16,,,211.2,21.12,456.7,1
+16827060700,2025-12-24,COROS APEX 4,"Rauma, Norway",Morning Trail Run,Trail Run,14.22,818.0,1:30:00,,,,,,Waktu dibulatkan menit,5400,90.0,Wednesday,0,1,1,9.48,6.33,6:20,57.5,5.75,545.3,1
+16836913618,2025-12-25,COROS APEX 4,"Rauma, Norway",Morning Trail Run,Trail Run,25.5,1705.0,3:15:00,,,,,,Waktu dibulatkan menit,11700,195.0,Thursday,0,1,1,7.85,7.65,7:39,66.9,6.69,524.6,1
+16845660820,2025-12-26,COROS APEX 4,"Rauma, Norway",Afternoon Trail Run,Trail Run,13.22,2088.0,2:35:00,,,,,,Waktu dibulatkan menit,9300,155.0,Friday,0,1,1,5.12,11.72,11:43,157.9,15.79,808.3,1
+16847907512,2025-12-26,Zwift,,Zwift - hypoxia,Virtual Ride,9.37,671.0,0:45:15,,,,,,Sesi hipoksia,2715,45.25,Friday,1,0,0,12.42,,,71.6,7.16,889.7,1
+16852676447,2025-12-27,Zwift,,Zwift - hypoxia,Virtual Ride,53.64,2501.0,3:00:00,,,,,,Sesi hipoksia; waktu dibulatkan menit,10800,180.0,Saturday,1,0,0,17.88,,,46.6,4.66,833.7,1
+16857836560,2025-12-27,Zwift,,Zwift - hypoxia,Virtual Ride,11.88,848.0,1:00:00,,,,,,Sesi hipoksia; waktu dibulatkan menit,3600,60.0,Saturday,1,0,0,11.88,,,71.4,7.14,848.0,1
+16862607855,2025-12-28,COROS APEX 4,"Rauma, Norway",Morning Trail Run,Trail Run,10.96,527.0,1:04:00,,,,,,Waktu dibulatkan menit,3840,64.0,Sunday,0,1,1,10.28,5.84,5:50,48.1,4.81,494.1,1
+16868264449,2025-12-28,Zwift,,Zwift,Virtual Ride,18.44,1137.0,1:00:00,,,,,,Waktu dibulatkan menit,3600,60.0,Sunday,1,0,0,18.44,,,61.7,6.17,1137.0,1
+16875009844,2025-12-29,Zwift Run,,Treadmill elevation,Treadmill Run,16.12,4029.0,2:47:00,,,,,,Waktu dibulatkan menit,10020,167.0,Monday,1,1,0,5.79,10.36,10:22,249.9,24.99,1447.5,1
+16877535870,2025-12-29,Zwift,,Zwift,Virtual Ride,15.3,848.0,1:00:00,,,,,,Waktu dibulatkan menit,3600,60.0,Monday,1,0,0,15.3,,,55.4,5.54,848.0,1
+16883146966,2025-12-30,Zwift Run,,Treadmill elevation,Treadmill Run,16.07,4018.0,2:41:00,,,,,,Waktu dibulatkan menit,9660,161.0,Tuesday,1,1,0,5.99,10.02,10:01,250.0,25.0,1497.4,1
+16887818440,2025-12-30,Zwift,,Zwift,Virtual Ride,14.39,773.0,1:00:00,,,,,,Waktu dibulatkan menit,3600,60.0,Tuesday,1,0,0,14.39,,,53.7,5.37,773.0,1
+16890895789,2025-12-31,Zwift Run,,Treadmill,Treadmill Run,11.27,745.0,1:00:00,,,,,,Waktu dibulatkan menit,3600,60.0,Wednesday,1,1,0,11.27,5.32,5:19,66.1,6.61,745.0,1
+16898000201,2025-12-31,Zwift,,Zwift,Virtual Ride,34.18,1568.0,1:30:00,,,,Best estimated 10 min effort (5:33); daya 10 menit tertinggi,,Waktu dibulatkan menit,5400,90.0,Wednesday,1,0,0,22.79,,,45.9,4.59,1045.3,1
+16900429641,2026-01-01,COROS APEX 4,,Treadmill,Treadmill Run,10.02,,1:00:00,6:03,,,,10.0,Waktu dibulatkan menit,3600,60.0,Thursday,0,1,0,10.02,5.99,5:59,,,,0
+16903504824,2026-01-01,COROS APEX 4,"Rauma, Norway",Afternoon Backcountry Ski,Backcountry Ski,17.49,1818.0,2:35:00,,,,,,Waktu dibulatkan menit,9300,155.0,Thursday,0,0,1,6.77,,,103.9,10.39,703.7,1
+16906427216,2026-01-01,Zwift,,Zwift - Climb Portal: Hautacam,Virtual Ride,16.76,1037.0,1:00:00,,,,,,"Climb Portal Hautacam 100% elevasi, Prancis",3600,60.0,Thursday,1,0,0,16.76,,,61.9,6.19,1037.0,1
+16912425639,2026-01-02,COROS APEX 4,"Rauma, Norway",Lunch Backcountry Ski,Backcountry Ski,20.19,2404.0,2:58:00,,,Road climb to Skarven,,,Waktu dibulatkan menit,10680,178.0,Friday,0,0,1,6.81,,,119.1,11.91,810.3,1
+16923356939,2026-01-03,COROS APEX 4,"Rauma, Norway",Lunch Backcountry Ski,Backcountry Ski,24.72,3007.0,3:03:00,,,,Ada achievement (tidak dirinci),,Waktu dibulatkan menit,10980,183.0,Saturday,0,0,1,8.1,,,121.6,12.16,985.9,1
+16927566284,2026-01-03,Zwift,,Zwift,Virtual Ride,13.91,1141.0,1:02:00,,,,,,Waktu dibulatkan menit,3720,62.0,Saturday,1,0,0,13.46,,,82.0,8.2,1104.2,1
+16931405967,2026-01-04,Zwift Run,,Treadmill. It was a short nap,Treadmill Run,3.26,326.0,0:19:37,,,,,,,1177,19.62,Sunday,1,1,0,9.97,6.02,6:01,100.0,10.0,997.1,1
+16935354505,2026-01-04,COROS APEX 4,"Rauma, Norway",Afternoon Backcountry Ski,Backcountry Ski,17.56,2115.0,2:10:00,,,,Ada achievement (tidak dirinci),,Waktu dibulatkan menit,7800,130.0,Sunday,0,0,1,8.1,,,120.4,12.04,976.2,1
+16945256684,2026-01-05,COROS APEX 4,"Rauma, Norway",Long skimo,Backcountry Ski,45.22,5609.0,5:53:00,,,,PR segmen Start Hellerøra (2:21),,Waktu dibulatkan menit,21180,353.0,Monday,0,0,1,7.69,,,124.0,12.4,953.4,1
+16952751028,2026-01-06,COROS APEX 4,,Treadmill 10%,Treadmill Run,10.01,,1:00:00,6:04,,,,10.0,Waktu dibulatkan menit,3600,60.0,Tuesday,0,1,0,10.01,5.99,5:59,,,,0
+16953532601,2026-01-06,COROS APEX 4,,Morning Weight Training,Weight Training,,,0:49:31,,157.0,,,,,2971,49.52,Tuesday,0,0,0,,,,,,,0
+16956903642,2026-01-06,COROS APEX 4,,Treadmill. 10 %,Treadmill Run,10.02,,1:00:00,6:00,,,,10.0,Waktu dibulatkan menit,3600,60.0,Tuesday,0,1,0,10.02,5.99,5:59,,,,0
+16966369292,2026-01-07,COROS APEX 4,"Rauma, Norway",Morning Backcountry Ski,Backcountry Ski,25.22,3006.0,3:13:00,,,Skarven skimo 1/2 vk,,,Waktu dibulatkan menit,11580,193.0,Wednesday,0,0,1,7.84,,,119.2,11.92,934.5,1
+16968070863,2026-01-07,Zwift,,Zwift,Virtual Ride,15.84,893.0,0:48:00,,,,,,,2880,48.0,Wednesday,1,0,0,19.8,,,56.4,5.64,1116.2,1
+16976684845,2026-01-08,COROS APEX 4,,Treadmill 10%,Treadmill Run,7.87,,0:46:59,5:58,,,,10.0,,2819,46.98,Thursday,0,1,0,10.05,5.97,5:58,,,,0
+16987121549,2026-01-08,COROS APEX 4,,Treadmill 10%,Treadmill Run,6.71,,0:40:11,5:59,,,,10.0,,2411,40.18,Thursday,0,1,0,10.02,5.99,5:59,,,,0
+16987122246,2026-01-08,COROS APEX 4,,Lunch Backcountry Ski,Backcountry Ski,18.19,2110.0,2:34:00,,,,,,Waktu dibulatkan menit,9240,154.0,Thursday,0,0,1,7.09,,,116.0,11.6,822.1,1
+16987357518,2026-01-09,Zwift,,Zwift - heat,Virtual Ride,13.0,671.0,0:50:24,,,,,,Sesi heat,3024,50.4,Friday,1,0,0,15.48,,,51.6,5.16,798.8,1
+16990310850,2026-01-09,COROS APEX 4,"Rauma, Norway",Lunch Backcountry Ski,Backcountry Ski,26.09,3008.0,3:20:00,,,Road Downhill,,,Waktu dibulatkan menit,12000,200.0,Friday,0,0,1,7.83,,,115.3,11.53,902.4,1
+16997129045,2026-01-10,COROS APEX 4,,Treadmill 15%,Treadmill Run,10.01,,1:02:00,6:15,,,,15.0,Waktu dibulatkan menit (1h 2m),3720,62.0,Saturday,0,1,0,9.69,6.19,6:11,,,,0
+17001070036,2026-01-10,COROS APEX 4,,Afternoon Weight Training,Weight Training,,,0:23:13,,107.0,,,,,1393,23.22,Saturday,0,0,0,,,,,,,0
+17001070197,2026-01-10,COROS APEX 4,,Afternoon Weight Training,Weight Training,,,0:02:01,,25.0,,,,,121,2.02,Saturday,0,0,0,,,,,,,0
+17004698116,2026-01-10,Zwift,,Zwift - hypoxia,Virtual Ride,11.31,863.0,0:59:55,,,,,,Sesi hipoksia,3595,59.92,Saturday,1,0,0,11.33,,,76.3,7.63,864.2,1
+17008717054,2026-01-11,COROS APEX 4,,Morning Run,Run,11.9,,1:00:00,5:03,,,,,,3600,60.0,Sunday,0,1,0,11.9,5.04,5:02,,,,0

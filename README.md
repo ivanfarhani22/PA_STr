@@ -85,6 +85,45 @@ Protocol dan status validasinya dihasilkan di:
 - `data/external/external_protocol.csv`
 - `reports/external_validation_status.csv`
 
+## Import Data Strava
+Ekspor Strava diproses dengan pipeline terpisah agar pembersihan Kaggle dan
+label yang sudah ada tidak berubah:
+
+```bash
+python -m runready.pipelines.run_strava
+```
+
+Pipeline menerima `data/strava/dataset_aktivitas_kilian_jornet.csv` secara
+default. Untuk ekspor lain, berikan `--input` dan ID atlet anonim, misalnya:
+
+```bash
+python -m runready.pipelines.run_strava --input data/strava/aktivitas.csv --athlete-id ATH001
+```
+
+Jika aktivitas lomba sudah diverifikasi, tambahkan kolom anotasi
+`race_verified`, `race_framework`, dan `race_class_original` ke CSV sebelum
+menjalankan pipeline. Untuk label waktu resmi, tambahkan juga
+`official_finish_time_min`; jika kolom itu kosong, waktu label tetap moving time
+Strava dan diberi sumber `strava_moving_time`. Kategori asli seperti `UTMB 20K`
+dipertahankan, lalu dipetakan ke kelas jarak bersama `HM`; aktivitas tersebut
+menggantikan proxy dengan kategori/permukaan yang sama.
+
+Hasil normalisasi disimpan di `data/processed/strava_activities_clean.csv`,
+sedangkan kandidat label terbaik per atlet, permukaan, dan kategori jarak
+disimpan di `data/processed/strava_race_proxy_labels.csv`. Label ini diberi
+`proxy_best_activity`, bukan hasil lomba terverifikasi. Trail dipilih dengan
+pace effort (`jarak + elevasi/100`), road dengan moving pace; treadmill tidak
+dijadikan kandidat race. Pace laporan asli dan kolom `quality_flags` tetap
+tersedia untuk audit. Kategori jarak dicocokkan ke 10K, HM, Marathon, 50K,
+50M, 100K, dan 100M dengan toleransi awal 12% dari jarak standar; UTMB 20K
+masuk kelas jarak bersama HM. `Endurance` tidak disimpulkan dari jarak dan
+perlu anotasi manual. Ambang ini adalah aturan awal yang perlu ditinjau
+bersama pembimbing, bukan standar resmi iTRA/UTMB.
+
+Ekspor aktivitas bukan bukti hasil lomba. Data proxy Strava juga belum
+digabungkan ke model utama: fitur latihan harus lebih dulu memisahkan lari
+dari aktivitas cross-training dan mengevaluasi hasil trail secara terpisah.
+
 ## Keterbatasan
 - **Label Proxy**: Menggunakan aturan heuristik (jarak standar + speedup 8%) karena ketiadaan label lomba langsung pada dataset utama Kaggle.
 - **Belum Ada Data Trail Individu**: Model dilatih terutama pada data road running datar; untuk trail running (UTMB), digunakan analisis event-level terpisah dengan flag peringatan `out_of_training_range`.

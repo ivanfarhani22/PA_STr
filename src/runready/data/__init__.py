@@ -8,6 +8,9 @@ from runready.data.loaders import (
     load_kaggle_raw,
     load_marathon_raw,
     load_race_labels,
+    load_strava_clean_activities,
+    load_strava_proxy_labels,
+    load_strava_raw,
     load_utmb_raw,
     save_dataframe,
     save_model_artifacts,
@@ -15,6 +18,9 @@ from runready.data.loaders import (
 
 __all__ = [
     "load_kaggle_raw",
+    "load_strava_raw",
+    "load_strava_clean_activities",
+    "load_strava_proxy_labels",
     "load_external_protocol",
     "load_marathon_raw",
     "load_utmb_raw",

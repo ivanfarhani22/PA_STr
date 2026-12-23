@@ -25,9 +25,10 @@ function updateTrainingCalculations() {
   const minutes = Number(totalMinutes.value) || 0;
   const totalMinutesRun = (hours * 60) + minutes;
 
-  kmPerWeek.value = distance > 0 ? (distance / 4).toFixed(1) : "";
+  const validDistance = Number.isFinite(distance) && distance > 0;
+  kmPerWeek.value = validDistance ? (distance / 4).toFixed(1) : "";
 
-  if (distance > 0 && totalMinutesRun > 0) {
+  if (validDistance && totalMinutesRun > 0) {
     const pace = totalMinutesRun / distance;
     paceValue.value = pace.toFixed(4);
     paceDisplay.value = formatPace(pace);
@@ -54,12 +55,61 @@ updateRaceFields();
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
   updateTrainingCalculations();
-  if (!paceValue.value || !kmPerWeek.value) {
-    resultBox.innerHTML = '<span class="warning">Lengkapi jarak dan waktu latihan 28 hari agar pace dan km/minggu dapat dihitung.</span>';
+  if (
+    !Number.isFinite(Number(kmPerWeek.value))
+    || Number(kmPerWeek.value) <= 0
+    || !Number.isFinite(Number(paceValue.value))
+    || Number(paceValue.value) <= 0
+  ) {
+    resultBox.innerHTML = '<span class="warning">Isi total jarak dan total waktu berlari 28 hari. Rata-rata km/minggu dan pace akan terhitung otomatis.</span>';
     return;
   }
+
   const data = Object.fromEntries(new FormData(form).entries());
-  if (!data.race_type) data.race_type = "road";
+  if (!["road", "trail"].includes(data.race_type)) {
+    resultBox.innerHTML = '<span class="warning">Pilih jenis lomba Road atau Trail.</span>';
+    return;
+  }
+
+  const requiredPositiveFields = [
+    "km_wk_4w",
+    "pace_4w",
+    "n_4w",
+    "longest_4w",
+    "race_distance_km",
+    "cot_minutes",
+  ];
+  const invalidField = requiredPositiveFields.find((key) => (
+    typeof data[key] !== "string"
+    || data[key].trim() === ""
+    || !Number.isFinite(Number(data[key]))
+    || Number(data[key]) <= 0
+  ));
+  if (invalidField) {
+    resultBox.innerHTML = '<span class="warning">Lengkapi semua angka wajib dengan nilai lebih dari 0 sebelum menghitung.</span>';
+    return;
+  }
+
+  if (
+    typeof data.elev_4w !== "string"
+    || data.elev_4w.trim() === ""
+    || !Number.isFinite(Number(data.elev_4w))
+    || Number(data.elev_4w) < 0
+  ) {
+    resultBox.innerHTML = '<span class="warning">Masukkan total elevasi latihan 28 hari (boleh 0 jika memang tidak ada data elevasi).</span>';
+    return;
+  }
+
+  if (data.race_type === "trail" && (
+    typeof data.race_elev_m !== "string"
+    || data.race_elev_m.trim() === ""
+    || !Number.isFinite(Number(data.race_elev_m))
+    || Number(data.race_elev_m) < 0
+  )) {
+    resultBox.innerHTML = '<span class="warning">Masukkan elevasi lomba Trail (boleh 0 jika belum diketahui).</span>';
+    return;
+  }
+
   for (const key in data) {
     if (key !== "race_type") data[key] = Number(data[key]);
   }

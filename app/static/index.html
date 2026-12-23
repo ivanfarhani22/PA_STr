@@ -35,9 +35,9 @@
           <label>Total jarak 28 hari (km)
             <input id="totalDistance28" type="number" step="0.1" min="0.1" required>
           </label>
-          <label>Rata-rata jarak per minggu (km) — 28 hari ÷ 4
+          <label>Rata-rata jarak per minggu (km)
             <input id="kmPerWeek" name="km_wk_4w" type="number" step="0.1" readonly required>
-            <small>Total jarak 28 hari ÷ 4 minggu.</small>
+            <small>Terisi otomatis: masukkan total jarak 28 hari di kolom sebelumnya. Nilai ini = total jarak ÷ 4; tidak perlu diisi manual.</small>
           </label>
           <label>Total waktu berlari 28 hari
             <div class="time-grid">
@@ -79,6 +79,6 @@
     <section id="actualBox"></section>
     <p><a href="/api/predictions/export">Ekspor data lapangan ke CSV</a></p>
   </main>
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2"></script>
 </body>
 </html>
