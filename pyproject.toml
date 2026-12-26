@@ -13,6 +13,7 @@ dependencies = [
     "numpy",
     "scikit-learn",
     "xgboost",
+    "catboost",
     "matplotlib",
     "joblib",
     "fastapi",

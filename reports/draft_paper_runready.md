@@ -194,6 +194,51 @@ Laporkan hasil per jarak/permukaan hanya bila ukuran kelompok mendukung estimasi
 
 [PLACEHOLDER — masukkan Brier score, calibration plot, coverage dan interval width bila eksperimen ini benar-benar dilakukan.]
 
+### Hasil sementara Progress 1 (eksploratif; label proxy)
+
+Eksekusi terbaru `notebooks/04_modeling_dan_evaluasi.ipynb` memisahkan evaluasi lima-fold GroupKFold pada data train dari evaluasi holdout. Data train berisi 1.730 sampel dari 86 atlet; data Testing berisi 392 sampel dari 21 atlet. Tabel berikut melaporkan performa terhadap **label proxy**, bukan waktu finis lomba terverifikasi, sehingga tidak menggantikan hasil utama yang masih menunggu data resmi.
+
+**Tabel P1-1. Cross-Validation OOF pada data train**
+
+| Model | MAE (menit) | RMSE (menit) | R² |
+|---|---:|---:|---:|
+| Linear Regression | 4,078 | 5,580 | 0,976 |
+| Random Forest | 4,055 | 5,629 | 0,976 |
+| XGBoost | **3,953** | 5,448 | 0,977 |
+
+XGBoost dipilih sebagai model terbaik Progress 1 berdasarkan MAE CV terendah saja. Skor Testing tidak digunakan untuk memilih model maupun menyetel parameter.
+
+**Tabel P1-2a. Evaluasi Testing pada holdout (unseen data)**
+
+| Model | MAE (menit) | RMSE (menit) | R² |
+|---|---:|---:|---:|
+| Linear Regression | 4,240 | 5,448 | 0,954 |
+| Random Forest | 3,831 | 4,961 | 0,962 |
+| XGBoost (terpilih via CV) | 3,824 | 4,935 | 0,962 |
+
+**Tabel P1-2b. Evaluasi Testing menurut kategori jarak (`race_type_std`)**
+
+| Model | Kategori | n | MAE (menit) | RMSE (menit) | R² |
+|---|---|---:|---:|---:|---:|
+| Linear Regression | 5K | 66 | 2,301 | 2,829 | 0,648 |
+| Linear Regression | 10K | 263 | 4,481 | 5,427 | 0,602 |
+| Linear Regression | HM | 60 | 4,791 | 6,648 | 0,591 |
+| Linear Regression | M | 3 | 14,854 | 15,372 | -1,854 |
+| Random Forest | 5K | 66 | 2,063 | 2,492 | 0,727 |
+| Random Forest | 10K | 263 | 4,091 | 5,045 | 0,656 |
+| Random Forest | HM | 60 | 4,724 | 6,487 | 0,611 |
+| Random Forest | M | 3 | 2,121 | 2,662 | 0,914 |
+| XGBoost | 5K | 66 | 2,018 | 2,498 | 0,725 |
+| XGBoost | 10K | 263 | 4,077 | 5,027 | 0,659 |
+| XGBoost | HM | 60 | 4,628 | 6,238 | 0,640 |
+| XGBoost | M | 3 | 5,296 | 7,198 | 0,374 |
+
+Kategori Marathon (`M`) hanya memiliki tiga sampel Testing. Nilai metriknya sangat tidak stabil dan tidak cukup untuk menyimpulkan keunggulan model pada kategori tersebut.
+
+### Evaluasi kategori trail vs road (Progress 1)
+
+Notebook telah menyiapkan evaluasi OOF dan Testing terpisah menurut `surface`, dengan syarat label `surface` terverifikasi, sedikitnya lima atlet unik per permukaan pada data train dan holdout, dan kedua permukaan terwakili pada setiap fold GroupKFold per `athlete_id`. Status run saat ini adalah **“Belum dapat dievaluasi”** karena `features_split.csv` belum memiliki kolom `surface` maupun `surface_verified`. Label aktivitas trail Strava yang tersedia baru dua baris dari satu atlet, sehingga belum cukup untuk mengisi CV dan Testing secara independen. Permukaan tidak disimpulkan dari jarak/elevasi, dan data UTMB agregat tingkat event tidak digabungkan dengan prediksi individual.
+
 ## 5. Pembahasan
 
 Bagian ini harus menjawab RQ berdasarkan Tabel 3–4, bukan mengulang definisi algoritma.

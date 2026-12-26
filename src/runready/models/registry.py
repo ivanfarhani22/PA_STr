@@ -19,7 +19,7 @@ def get_model(name: str, **kwargs: Any) -> RegressorMixin:
         params = {"n_estimators": 500, "min_samples_leaf": 3, "random_state": seed, "n_jobs": -1}
         params.update(kwargs)
         return RandomForestRegressor(**params)
-    elif name == "XGB":
+    elif name in {"XGB", "XGBoost"}:
         params = {
             "n_estimators": 400,
             "max_depth": 3,
@@ -30,5 +30,24 @@ def get_model(name: str, **kwargs: Any) -> RegressorMixin:
         }
         params.update(kwargs)
         return XGBRegressor(**params)
+    elif name == "CatBoost":
+        try:
+            from catboost import CatBoostRegressor
+        except ImportError as exc:
+            raise ImportError(
+                "CatBoost belum terpasang. Pasang dependensi proyek dengan "
+                "`python -m pip install -e .` atau `python -m pip install catboost`."
+            ) from exc
+
+        params = {
+            "random_state": seed,
+            "verbose": 0,
+            "thread_count": -1,
+            "allow_writing_files": False,
+        }
+        params.update(kwargs)
+        return CatBoostRegressor(**params)
     else:
-        raise ValueError(f"Model tidak dikenal: {name}. Pilih dari: LinReg, RF, XGB.")
+        raise ValueError(
+            f"Model tidak dikenal: {name}. Pilih dari: LinReg, RF, XGB, XGBoost, CatBoost."
+        )
