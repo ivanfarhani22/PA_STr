@@ -4,9 +4,16 @@ import logging
 import numpy as np
 import pandas as pd
 from pathlib import Path
+from sklearn.base import clone
 
 from runready.config import PATHS, FEATURE_CONFIG
-from runready.data.loaders import load_features_split, load_marathon_raw, load_utmb_raw, save_model_artifacts
+from runready.data.loaders import (
+    load_features_split,
+    load_marathon_raw,
+    load_utmb_raw,
+    save_dataframe,
+    save_model_artifacts,
+)
 from runready.models.registry import get_model
 from runready.models.trainer import oof_predict, fit_final_model
 from runready.models.baselines import baseline_calibrated, riegel_approx
@@ -35,7 +42,8 @@ def run_train_pipeline() -> None:
     models = {
         "LinReg": get_model("LinReg"),
         "RF": get_model("RF"),
-        "XGB": get_model("XGB"),
+        "XGBoost": get_model("XGBoost"),
+        "CatBoost": get_model("CatBoost"),
     }
 
     rows = []
@@ -45,13 +53,20 @@ def run_train_pipeline() -> None:
         cv_metrics = evaluate_regression(tr["target_finish_min"], cv_preds)
 
         # Fit pada seluruh train, test pada test internal
-        m_fit, _ = fit_final_model(tr, name, FULL)
+        m_fit = clone(model)
+        m_fit.fit(
+            tr[FULL],
+            tr["target_finish_min"] / tr["race_distance_km"],
+        )
+        train_preds = m_fit.predict(tr[FULL]) * tr["race_distance_km"].values
         tp = m_fit.predict(te[FULL]) * te["race_distance_km"].values
         test_preds[name] = tp
+        train_metrics = evaluate_regression(tr["target_finish_min"], train_preds)
         test_metrics = evaluate_regression(te["target_finish_min"], tp)
 
         rows.append({
             "model": name,
+            **{f"TRAIN_{k}": v for k, v in train_metrics.items()},
             **{f"CV_{k}": v for k, v in cv_metrics.items() if k != "R2"},
             **{f"TEST_{k}": v for k, v in test_metrics.items()},
         })
@@ -60,8 +75,20 @@ def run_train_pipeline() -> None:
     bp = baseline_calibrated(tr, te)
     rows.append({"model": "Baseline terkalibrasi", **{f"TEST_{k}": v for k, v in evaluate_regression(te["target_finish_min"], bp).items()}})
 
-    df_res = pd.DataFrame(rows).round(2)
-    logger.info("\n== CV (train) vs TEST internal ==\n" + df_res.to_string(index=False))
+    prediction_df = te[
+        ["athlete_id", "race_date", "race_type_std", "target_finish_min"]
+    ].copy()
+    for name, predictions in test_preds.items():
+        prediction_df[name] = predictions
+    prediction_df["Baseline terkalibrasi"] = bp
+    save_dataframe(prediction_df, PATHS.oof_predictions)
+
+    df_res = pd.DataFrame(rows)
+    save_dataframe(df_res, PATHS.model_comparison)
+    logger.info(
+        "\n== TRAIN (in-sample), CV (OOF), and TEST internal ==\n"
+        + df_res.round(2).to_string(index=False)
+    )
 
     # Simpan artefak final (menggunakan LinReg dan residual train)
     final_model, residuals_rel = fit_final_model(tr, "LinReg", FULL)

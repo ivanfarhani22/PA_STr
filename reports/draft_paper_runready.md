@@ -1,6 +1,6 @@
 # Draf Manuskrip Kerja — RunReady
 
-> **Status dokumen: draf metode, belum siap disubmit.** Hasil akhir, klaim peningkatan, kesimpulan, abstrak final, dan sitasi ke setiap klaim harus dilengkapi setelah eksperimen pada hasil lomba yang terverifikasi. Jangan mengubah placeholder menjadi angka perkiraan. Format ini adalah kerangka IMRaD umum; setelah jurnal target dipilih, ikuti template dan kebijakan jurnal tersebut.
+> **Status dokumen: draf kerja Progress 1, belum siap disubmit.** Alur sementara mengikuti buku panduan: Bab 1 Pendahuluan, Bab 2 Kajian Pustaka, Bab 3 Deskripsi Sistem, Bab 4 Eksperimen dan Analisis, dan Bab 5 Kesimpulan. Draf ini belum memakai template IES/IEEE Conference; pemindahan ke template dilakukan setelah isi Progress 1 disetujui. Hasil eksploratif berlabel proxy tidak boleh diklaim sebagai akurasi terhadap hasil lomba resmi.
 
 ## Judul kerja
 
@@ -20,7 +20,7 @@
 
 **Tujuan:** Penelitian ini menguji apakah fitur kesenjangan elevasi antara latihan pra-lomba dan profil rute meningkatkan prediksi waktu finis serta estimasi peluang finis sebelum cut-off time (COT).
 
-**Metode:** [Jelaskan sumber data multi-atlet, kriteria hasil lomba terverifikasi, periode aktivitas pra-lomba, jumlah atlet/lomba final, dan fitur rute.] Kesenjangan elevasi didefinisikan sebagai selisih positif antara elevasi per kilometer rute dan elevasi per kilometer latihan selama empat minggu sebelum lomba. Model pembanding meliputi [pace × jarak, Riegel, Linear Regression, Random Forest, XGBoost]. Model usulan [nama teknis final] diuji melalui [validasi silang berkelompok per atlet dan test set independen]. Metrik meliputi [MAE, RMSE, macro-MAE], serta [Brier score/kalibrasi COT dan metrik interval jika digunakan].
+**Metode:** [Jelaskan sumber data multi-atlet, kriteria hasil lomba terverifikasi, periode aktivitas pra-lomba, jumlah atlet/lomba final, dan fitur rute.] Kesenjangan elevasi didefinisikan sebagai selisih positif antara elevasi per kilometer rute dan elevasi per kilometer latihan selama empat minggu sebelum lomba. Model pembanding meliputi pace × jarak, Riegel, Linear Regression, Random Forest, XGBoost, dan CatBoost. Evaluasi memakai GroupKFold per atlet pada data train dan test holdout yang terpisah. Metrik meliputi MAE dan RMSE; hasil saat ini bersifat eksploratif karena targetnya label proxy.
 
 **Hasil:** [PLACEHOLDER — isi hanya dari eksperimen final pada label lomba terverifikasi. Laporkan jumlah atlet/lomba, hasil baseline, hasil model usulan, selisih metrik, dan interval kepercayaan.]
 
@@ -77,7 +77,7 @@ Studi terdahulu mencakup pemanfaatan riwayat latihan dan sistem rekomendasi bagi
 
 > Tabel ini belum cukup sebagai tinjauan sistematis. Isi kriteria pencarian, basis data, rentang tahun, kata kunci, jumlah artikel yang ditemukan/disaring, dan alasan eksklusi sebelum menyimpulkan gap.
 
-## 3. Metode
+## 3. Deskripsi Sistem
 
 ### 3.1 Desain penelitian
 
@@ -95,8 +95,8 @@ Data utama yang dibutuhkan adalah aktivitas lari selama [periode yang ditetapkan
 |---|---:|---:|---:|---|
 | Aktivitas utama, eksploratif | 116 | — | Tidak | Audit pipeline/eksplorasi proxy |
 | Dataset label proxy saat ini | [audit ulang] | 2.122 aktivitas proxy | 0 | Tidak untuk klaim akurasi lomba |
-| Kohort hasil lomba resmi | [PLACEHOLDER] | [PLACEHOLDER] | [PLACEHOLDER] | Train/calibration/test |
-| Data trail individual berpasangan | [PLACEHOLDER] | [PLACEHOLDER] | [PLACEHOLDER] | Validasi trail, jika tersedia |
+| Kohort hasil lomba resmi pada tabel fitur | Belum tersedia | Belum tersedia | Belum tersedia | Belum dapat dipakai untuk klaim akurasi resmi |
+| Data trail individual berpasangan | Belum memadai (Strava: 1 atlet eksploratif) | 2 label proxy, bukan hasil lomba terverifikasi | Tidak ada metadata `surface_verified` pada fitur train/test | Belum dapat dievaluasi |
 
 Jumlah akhir harus dihitung ulang setelah pembersihan dan pencocokan data; jangan menganggap jumlah aktivitas sebagai jumlah lomba atau jumlah atlet independen.
 
@@ -134,7 +134,7 @@ Target utama adalah pace lomba \(y_{ij}=T_{ij}/D^{race}_j\), dengan \(T_{ij}\) w
 Pembanding yang direncanakan:
 
 1. pace latihan \(\times\) jarak dan formula Riegel;
-2. Linear Regression, Random Forest, dan XGBoost dengan fitur dasar;
+2. Linear Regression, Random Forest, XGBoost, dan CatBoost dengan fitur dasar;
 3. model yang sama dengan fitur \(G_{ij}\), untuk mengisolasi dampak fitur;
 4. [opsional, setelah disetujui dan data mencukupi] regresi Huber berpenalti Ridge dengan bobot kelas jarak/permukaan.
 
@@ -152,13 +152,13 @@ di mana \(\rho_\delta\) adalah Huber loss, \(\phi_i\) memuat fitur dasar dan int
 
 Seluruh lomba dari atlet yang sama harus berada dalam kelompok yang sama pada evaluasi athlete-disjoint. Pemilihan fitur, hyperparameter, ambang, normalisasi, pembobotan kelas, dan kalibrasi hanya dilakukan pada data train/calibration. Test independen tidak boleh digunakan untuk memilih model.
 
-Validasi utama yang direncanakan adalah [GroupKFold/nested GroupKFold] dengan `athlete_id` sebagai grup, disertai test atlet/event independen bila jumlah data memungkinkan. Jika beberapa snapshot dibuat untuk satu lomba, seluruh snapshot tersebut harus dikelompokkan bersama dan hasil utama dihitung pada unit lomba, bukan menganggap snapshot sebagai lomba independen.
+Implementasi Progress 1 memakai GroupKFold lima-fold dengan `athlete_id` sebagai grup pada data train dan mengevaluasi holdout atlet yang terpisah. Model dipilih hanya berdasarkan MAE CV. Jika beberapa snapshot dibuat untuk satu lomba, seluruh snapshot tersebut tetap harus dikelompokkan bersama dan hasil utama dihitung pada unit lomba, bukan menganggap snapshot sebagai lomba independen.
 
 ### 3.6 Metrik dan analisis
 
 Metrik waktu finis: MAE, RMSE, median absolute error, serta macro-MAE per jarak/permukaan jika jumlah sampel memadai. Laporkan selisih terhadap baseline beserta interval kepercayaan berbasis bootstrap atlet. Jika probabilitas COT dilaporkan, gunakan Brier score dan kurva kalibrasi. Jika interval prediksi digunakan, laporkan coverage dan lebar interval.
 
-## 4. Hasil
+## 4. Eksperimen dan Analisis
 
 > **Jangan mengisi hasil model pada bagian ini sebelum pipeline final dijalankan pada label lomba terverifikasi.** Angka model lama pada label proxy tidak menjawab akurasi waktu finis resmi.
 
@@ -168,27 +168,13 @@ Gunakan Tabel 2 setelah audit akhir. Laporkan jumlah aktivitas, atlet, lomba, su
 
 ### 4.2 Perbandingan model
 
-**Tabel 3. Hasil prediksi waktu finis — placeholder**
-
-| Model | Fitur | MAE (menit) | RMSE (menit) | Macro-MAE | 95% CI berbasis atlet |
-|---|---|---:|---:|---:|---|
-| Pace × jarak | Dasar | [isi] | [isi] | [isi] | [isi] |
-| Riegel | Dasar | [isi] | [isi] | [isi] | [isi] |
-| Linear Regression | Fitur dasar | [isi] | [isi] | [isi] | [isi] |
-| Random Forest | Fitur dasar | [isi] | [isi] | [isi] | [isi] |
-| XGBoost | Fitur dasar | [isi] | [isi] | [isi] | [isi] |
-| Model usulan | Dasar + \(G_{ij}\) [dan metode jika disetujui] | [isi] | [isi] | [isi] | [isi] |
+**Status hasil utama:** belum dapat diisi karena `features_split.csv` memakai label proxy, bukan pasangan waktu finis resmi terverifikasi. Hasil eksploratif Progress 1 terhadap label proxy dilaporkan terpisah pada Tabel P1-1 dan P1-2; hasil tersebut bukan pengganti evaluasi utama.
 
 ### 4.3 Ablation fitur dan analisis kelompok
 
-**Tabel 4. Dampak fitur kesenjangan elevasi — placeholder**
+**Status ablation fitur kesenjangan elevasi:** belum dijalankan pada eksperimen Progress 1; fitur \(G_{ij}\) belum menjadi bagian dari tabel fitur model saat ini.
 
-| Kondisi | MAE | Selisih MAE dari model dasar | CI/ujian berpasangan |
-|---|---:|---:|---|
-| Model dasar | [isi] | — | — |
-| Dasar + \(G_{ij}\) | [isi] | [isi] | [isi] |
-
-Laporkan hasil per jarak/permukaan hanya bila ukuran kelompok mendukung estimasi yang masuk akal. Jangan menyimpulkan performa trail dari kelompok dengan sampel sangat kecil.
+Laporkan ablation dan hasil per jarak/permukaan hanya bila fitur serta ukuran kelompok mendukung estimasi yang masuk akal. Jangan menyimpulkan performa trail dari kelompok dengan sampel sangat kecil.
 
 ### 4.4 Kalibrasi COT/interval
 
@@ -196,52 +182,60 @@ Laporkan hasil per jarak/permukaan hanya bila ukuran kelompok mendukung estimasi
 
 ### Hasil sementara Progress 1 (eksploratif; label proxy)
 
-Eksekusi terbaru `notebooks/04_modeling_dan_evaluasi.ipynb` memisahkan evaluasi lima-fold GroupKFold pada data train dari evaluasi holdout. Data train berisi 1.730 sampel dari 86 atlet; data Testing berisi 392 sampel dari 21 atlet. Tabel berikut melaporkan performa terhadap **label proxy**, bukan waktu finis lomba terverifikasi, sehingga tidak menggantikan hasil utama yang masih menunggu data resmi.
+Eksekusi terbaru `notebooks/04_modeling_dan_evaluasi.ipynb` memisahkan skor Training in-sample, evaluasi lima-fold GroupKFold pada data train, dan evaluasi holdout. Data train berisi 1.730 sampel dari 86 atlet; data Testing berisi 392 sampel dari 21 atlet. Seluruh angka berikut mengukur performa terhadap **label proxy**, bukan waktu finis lomba terverifikasi. Skor Training hanya diagnostik in-sample; pemilihan model tetap berdasarkan MAE CV saja.
 
-**Tabel P1-1. Cross-Validation OOF pada data train**
+**Tabel P1-1. Hasil Training (in-sample; menit)**
 
-| Model | MAE (menit) | RMSE (menit) | R² |
+| Model | MAE | RMSE | R² |
 |---|---:|---:|---:|
-| Linear Regression | 4,078 | 5,580 | 0,976 |
-| Random Forest | 4,055 | 5,629 | 0,976 |
-| XGBoost | **3,953** | 5,448 | 0,977 |
+| Linear Regression | 3,981 | 5,419 | 0,977 |
+| Random Forest | 1,873 | 2,760 | 0,994 |
+| XGBoost | 3,023 | 4,215 | 0,986 |
+| CatBoost | 1,852 | 2,547 | 0,995 |
 
-XGBoost dipilih sebagai model terbaik Progress 1 berdasarkan MAE CV terendah saja. Skor Testing tidak digunakan untuk memilih model maupun menyetel parameter.
+Skor Training in-sample tidak dipakai untuk memilih atau menyetel model.
 
-**Tabel P1-2a. Evaluasi Testing pada holdout (unseen data)**
+**Tabel P1-2. Hasil Cross-Validation (OOF) dan Testing holdout (menit)**
 
-| Model | MAE (menit) | RMSE (menit) | R² |
-|---|---:|---:|---:|
-| Linear Regression | 4,240 | 5,448 | 0,954 |
-| Random Forest | 3,831 | 4,961 | 0,962 |
-| XGBoost (terpilih via CV) | 3,824 | 4,935 | 0,962 |
+| Model | CV MAE | CV RMSE | CV R² | Testing MAE | Testing RMSE | Testing R² |
+|---|---:|---:|---:|---:|---:|---:|
+| Linear Regression | 4,078 | 5,580 | 0,976 | 4,240 | 5,448 | 0,954 |
+| Random Forest | 4,055 | 5,629 | 0,976 | 3,831 | 4,961 | 0,962 |
+| XGBoost | **3,953** | 5,448 | 0,977 | 3,824 | 4,935 | 0,962 |
+| CatBoost | 4,127 | 5,727 | 0,975 | 3,873 | 4,952 | 0,962 |
 
-**Tabel P1-2b. Evaluasi Testing menurut kategori jarak (`race_type_std`)**
+XGBoost dipilih berdasarkan MAE CV terendah saja. Training dan Testing tidak digunakan untuk pemilihan atau penyetelan model.
+
+**Rincian Testing pada Tabel P1-2 menurut kategori jarak (`race_type_std`)**
 
 | Model | Kategori | n | MAE (menit) | RMSE (menit) | R² |
 |---|---|---:|---:|---:|---:|
-| Linear Regression | 5K | 66 | 2,301 | 2,829 | 0,648 |
 | Linear Regression | 10K | 263 | 4,481 | 5,427 | 0,602 |
+| Linear Regression | 5K | 66 | 2,301 | 2,829 | 0,648 |
 | Linear Regression | HM | 60 | 4,791 | 6,648 | 0,591 |
 | Linear Regression | M | 3 | 14,854 | 15,372 | -1,854 |
-| Random Forest | 5K | 66 | 2,063 | 2,492 | 0,727 |
 | Random Forest | 10K | 263 | 4,091 | 5,045 | 0,656 |
+| Random Forest | 5K | 66 | 2,063 | 2,492 | 0,727 |
 | Random Forest | HM | 60 | 4,724 | 6,487 | 0,611 |
 | Random Forest | M | 3 | 2,121 | 2,662 | 0,914 |
-| XGBoost | 5K | 66 | 2,018 | 2,498 | 0,725 |
 | XGBoost | 10K | 263 | 4,077 | 5,027 | 0,659 |
+| XGBoost | 5K | 66 | 2,018 | 2,498 | 0,725 |
 | XGBoost | HM | 60 | 4,628 | 6,238 | 0,640 |
 | XGBoost | M | 3 | 5,296 | 7,198 | 0,374 |
+| CatBoost | 10K | 263 | 4,005 | 4,933 | 0,671 |
+| CatBoost | 5K | 66 | 2,071 | 2,501 | 0,725 |
+| CatBoost | HM | 60 | 5,228 | 6,585 | 0,599 |
+| CatBoost | M | 3 | 4,911 | 8,101 | 0,207 |
 
 Kategori Marathon (`M`) hanya memiliki tiga sampel Testing. Nilai metriknya sangat tidak stabil dan tidak cukup untuk menyimpulkan keunggulan model pada kategori tersebut.
 
-### Evaluasi kategori trail vs road (Progress 1)
+### 4.4 Evaluasi kategori trail vs road (Progress 1)
 
-Notebook telah menyiapkan evaluasi OOF dan Testing terpisah menurut `surface`, dengan syarat label `surface` terverifikasi, sedikitnya lima atlet unik per permukaan pada data train dan holdout, dan kedua permukaan terwakili pada setiap fold GroupKFold per `athlete_id`. Status run saat ini adalah **“Belum dapat dievaluasi”** karena `features_split.csv` belum memiliki kolom `surface` maupun `surface_verified`. Label aktivitas trail Strava yang tersedia baru dua baris dari satu atlet, sehingga belum cukup untuk mengisi CV dan Testing secara independen. Permukaan tidak disimpulkan dari jarak/elevasi, dan data UTMB agregat tingkat event tidak digabungkan dengan prediksi individual.
+Notebook telah menyiapkan evaluasi OOF dan Testing terpisah menurut `surface`, dengan syarat label `surface` terverifikasi, sedikitnya lima atlet unik per permukaan pada data train dan holdout, serta kedua permukaan terwakili pada setiap fold GroupKFold per `athlete_id`. Status eksekusi saat ini **“Belum dapat dievaluasi”**: `features_split.csv` tidak memiliki kolom `surface` maupun `surface_verified`. Label aktivitas trail Strava yang tersedia hanya dua baris proxy dari satu atlet, sehingga tidak cukup untuk CV dan Testing independen. Permukaan tidak disimpulkan dari jarak/elevasi, dan data UTMB agregat tingkat event tidak digabungkan dengan prediksi individual.
 
-## 5. Pembahasan
+### 4.5 Pembahasan
 
-Bagian ini harus menjawab RQ berdasarkan Tabel 3–4, bukan mengulang definisi algoritma.
+Bagian ini harus menjawab RQ berdasarkan hasil Progress 1 dan eksperimen final setelah tersedia, bukan mengulang definisi algoritma.
 
 - Apakah \(G_{ij}\) memperbaiki generalisasi pada atlet yang tidak terlihat? Laporkan besaran efek dan ketidakpastian, bukan hanya “lebih baik”.
 - Apakah peningkatan juga terlihat pada jarak/permukaan yang berbeda, atau hanya pada kelompok dominan?
@@ -251,7 +245,7 @@ Bagian ini harus menjawab RQ berdasarkan Tabel 3–4, bukan mengulang definisi a
 
 **Keterbatasan yang wajib dilaporkan:** [jumlah dan representativitas atlet], [ketidaklengkapan hasil lomba], [akurasi elevasi GPS], [ketidakseimbangan jarak/permukaan], [perbedaan definisi fitur antar sumber], dan [validitas eksternal].
 
-## 6. Kesimpulan
+## 5. Kesimpulan dan Saran
 
 [PLACEHOLDER — isi setelah hasil final. Nyatakan apakah fitur/metode usulan membantu pada data yang diuji, populasi/lingkup mana yang didukung, dan apa yang belum dapat disimpulkan. Jangan mengklaim validasi road dan trail bila salah satunya belum memiliki data individual terverifikasi.]
 
