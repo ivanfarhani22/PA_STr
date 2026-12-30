@@ -3,82 +3,146 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>RunReady MVP</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 0; background: #f4f7fb; color: #172033; }
-    main { max-width: 760px; margin: 32px auto; padding: 24px; background: white; border-radius: 12px; box-shadow: 0 8px 28px #dce3ec; }
-    form { display: grid; gap: 14px; }
-    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    fieldset { border: 1px solid #d7dfeb; border-radius: 10px; padding: 16px; }
-    legend { padding: 0 8px; font-weight: 700; }
-    label { display: grid; gap: 6px; font-weight: 600; }
-    input, select, button { padding: 10px; border: 1px solid #bcc7d6; border-radius: 7px; }
-    button { background: #1769aa; color: white; border: 0; cursor: pointer; font-weight: 700; }
-    #result, #actualBox { margin-top: 18px; padding: 16px; background: #eef5ff; border-radius: 8px; }
-    #result:empty, #actualBox:empty { display: none; }
-    .warning { color: #9b2c2c; }
-    @media (max-width: 640px) {
-      main { margin: 12px; padding: 16px; }
-      .grid { grid-template-columns: 1fr; }
-    }
-  </style>
+  <meta name="theme-color" content="#102a43">
+  <title>RunReady | Dashboard Penelitian</title>
+  <link rel="stylesheet" href="/static/style.css?v=7">
 </head>
 <body>
-  <main>
-    <h1>Prediksi Kesiapan Pelari</h1>
-    <form id="predictionForm">
-      <fieldset>
-        <legend>1. Riwayat latihan 4 minggu</legend>
-        <p><small>Gunakan ringkasan 28 hari terakhir dari Strava. Nilai kilometer/minggu dan pace akan dihitung otomatis.</small></p>
-        <div class="grid">
-          <label>Total jarak 28 hari (km)
-            <input id="totalDistance28" type="number" step="0.1" min="0.1" required>
-          </label>
-          <label>Rata-rata jarak per minggu (km)
-            <input id="kmPerWeek" name="km_wk_4w" type="number" step="0.1" readonly required>
-            <small>Terisi otomatis: masukkan total jarak 28 hari di kolom sebelumnya. Nilai ini = total jarak ÷ 4; tidak perlu diisi manual.</small>
-          </label>
-          <label>Total waktu berlari 28 hari
-            <div class="time-grid">
-              <input id="totalHours" type="number" step="1" min="0" value="0" aria-label="Jam" required>
-              <input id="totalMinutes" type="number" step="1" min="0" max="59" value="0" aria-label="Menit" required>
-            </div>
-            <small>Masukkan jam dan menit, misalnya 12 jam 30 menit.</small>
-          </label>
-          <label>Pace rata-rata (menit/km)
-            <input id="paceDisplay" type="text" readonly placeholder="Otomatis">
-            <input id="paceValue" name="pace_4w" type="hidden" required>
-            <small>Total waktu ÷ total jarak dalam 28 hari.</small>
-          </label>
-          <label>Total elevasi (m) <input name="elev_4w" type="number" step="1" min="0" required></label>
-          <label>Jumlah sesi <input name="n_4w" type="number" step="1" min="1" required></label>
-          <label>Lari terjauh (km) <input name="longest_4w" type="number" step="0.1" min="0.1" required></label>
-        </div>
-      </fieldset>
+  <header class="topbar">
+    <a class="brand" href="/">
+      <span class="brand-mark">R</span>
+      <span>RunReady <small>Dashboard penelitian</small></span>
+    </a>
+    <span class="status">Prediksi kesiapan pelari</span>
+  </header>
 
-      <fieldset>
-        <legend>2. Data lomba</legend>
-        <div class="grid">
-          <label>Jenis lomba
-            <select id="raceType" name="race_type" required>
-              <option value="road">Road</option>
-              <option value="trail">Trail</option>
-            </select>
-          </label>
-          <label>Jarak lomba (km) <input name="race_distance_km" type="number" step="0.1" min="0.1" required></label>
-          <label id="elevationField">Elevasi lomba (m)
-            <input id="raceElev" name="race_elev_m" type="number" step="1" min="0" value="0">
-          </label>
-          <label>Cut-Off Time (menit) <input name="cot_minutes" type="number" step="1" min="1" required></label>
+  <main class="shell">
+    <section class="page-heading">
+      <h1>Perkirakan waktu finis dan kesiapan pelari</h1>
+      <p>Masukkan latihan mingguan dan target lomba. Sistem menghitung estimasi dengan lima model prediksi.</p>
+    </section>
+
+    <nav class="tabs" aria-label="Menu dashboard">
+      <button class="tab active" type="button" data-view="prediction" aria-controls="view-prediction" aria-current="page"><strong>Prediksi</strong><span>Hitung estimasi waktu finis</span></button>
+      <button class="tab" type="button" data-view="dataset" aria-controls="view-dataset" aria-current="false"><strong>Dataset penelitian</strong><span>Coba data atlet dari dataset</span></button>
+      <button class="tab" type="button" data-view="report" aria-controls="view-report" aria-current="false"><strong>Evaluasi model</strong><span>Lihat akurasi dan validasi</span></button>
+    </nav>
+
+    <section class="view active" id="view-prediction">
+      <p id="datasetRouteNotice" class="route-notice" role="status"></p>
+      <div class="guide">
+        <p><strong>Cara pakai:</strong> ikuti tiga tahap. Isian akan tetap tersimpan saat Anda berpindah tahap. Ingin mencoba cepat? Gunakan data contoh.</p>
+        <button class="button secondary" id="fillExample" type="button">Isi data contoh</button>
+      </div>
+
+      <ol class="stepper" aria-label="Tahap prediksi">
+        <li class="current" data-step-indicator="1" aria-current="step"><span>1</span> Latihan</li>
+        <li data-step-indicator="2"><span>2</span> Target</li>
+        <li data-step-indicator="3"><span>3</span> Hasil</li>
+      </ol>
+      <p class="visually-hidden" id="stepAnnouncement" aria-live="polite"></p>
+
+      <form id="predictionForm">
+        <section class="form-step" data-form-step="1">
+          <fieldset class="panel">
+            <legend><span class="step">1</span> Latihan lari per minggu</legend>
+            <p class="muted">Isi ringkasan sedikitnya satu minggu dalam rentang 4 minggu. Minggu yang kosong dihitung 0 km. Jumlah sesi boleh dikosongkan.</p>
+            <div class="week-table-wrap">
+              <div class="week-row week-header"><span>Minggu</span><span>Jarak (km)</span><span>Durasi (menit)</span><span>Elevasi naik (m)</span><span>Jumlah sesi</span><span></span></div>
+              <div id="weekRows"></div>
+            </div>
+            <p id="trainingError" class="field-error" role="alert" hidden></p>
+            <div class="form-actions">
+              <button class="button secondary" id="addWeek" type="button">+ Tambah minggu</button>
+              <input id="activityCsv" type="file" accept=".csv,text/csv" class="visually-hidden">
+              <label class="upload-label" for="activityCsv">Unggah file CSV</label>
+            </div>
+            <p class="hint">Maksimal 12 minggu. Kolom CSV: timestamp, distance_km, duration_min, elevation_gain_m (opsional).</p>
+          </fieldset>
+          <div class="step-actions">
+            <button class="button primary" id="nextToTarget" type="button">Lanjut ke target</button>
+          </div>
+        </section>
+
+        <section class="form-step" data-form-step="2" hidden>
+          <fieldset class="panel">
+            <legend><span class="step">2</span> Target perlombaan</legend>
+            <div class="form-grid">
+              <label>Jenis rute
+                <select id="raceType" name="race_type"><option value="road">Road (jalan raya)</option><option value="trail">Trail (jalur alam)</option></select>
+              </label>
+              <label>Jarak rute (km)
+                <input name="race_distance_km" type="number" step="any" min="0.1" required placeholder="Contoh: 21.1" aria-describedby="raceDistanceError">
+                <small id="raceDistanceError" class="field-error" hidden>Masukkan jarak lebih dari 0 km.</small>
+              </label>
+              <label>Total elevasi naik rute (m)
+                <input id="raceElev" name="race_elev_m" type="number" step="any" min="0" value="0" required aria-describedby="raceElevationError">
+                <small id="raceElevationError" class="field-error" hidden>Elevasi tidak boleh bernilai negatif.</small>
+              </label>
+              <fieldset class="cot-fieldset">
+                <legend>Batas waktu lomba / COT (opsional)</legend>
+                <div class="cot-fields">
+                  <label>Jam
+                    <input id="cotHours" type="number" min="0" step="1" inputmode="numeric" aria-describedby="cotHelp cotError">
+                  </label>
+                  <span class="cot-separator" aria-hidden="true">:</span>
+                  <label>Menit
+                    <input id="cotMinutes" type="number" min="0" max="59" step="1" inputmode="numeric" aria-describedby="cotHelp cotError">
+                  </label>
+                  <span class="cot-separator" aria-hidden="true">:</span>
+                  <label>Detik
+                    <input id="cotSeconds" type="number" min="0" max="59" step="1" inputmode="numeric" aria-describedby="cotHelp cotError">
+                  </label>
+                </div>
+                <small id="cotHelp" class="hint">Isi jam, menit, dan detik sekaligus, atau kosongkan semuanya.</small>
+                <small id="cotError" class="field-error" hidden>Jam tidak boleh negatif; menit dan detik harus bernilai 0 sampai 59.</small>
+              </fieldset>
+            </div>
+          </fieldset>
+          <div class="step-actions">
+            <button class="button secondary" id="backToTraining" type="button">Kembali ke latihan</button>
+            <button class="button primary" type="submit">Hitung prediksi</button>
+          </div>
+        </section>
+      </form>
+
+      <section class="form-step" data-form-step="3" hidden>
+        <section id="predictionResult" class="result-area" aria-live="polite"></section>
+        <div class="step-actions">
+          <button class="button secondary" id="backToTarget" type="button">Kembali ke target</button>
+          <a class="text-link" href="/api/predictions/export">Unduh log prediksi (CSV)</a>
         </div>
-      </fieldset>
-      <button type="submit">Hitung Prediksi</button>
-    </form>
-    <section id="result"></section>
-    <section id="actualBox"></section>
-    <p><a href="/api/predictions/export">Ekspor data lapangan ke CSV</a></p>
+      </section>
+    </section>
+
+    <section class="view" id="view-dataset">
+      <div class="section-heading"><h2>Dataset penelitian</h2><span class="badge">Hasil preprocessing (standard_kaggle)</span></div>
+      <div class="panel">
+        <p class="muted">Pilih atlet, rentang latihan, lalu sampel. Label pada dataset adalah proxy, bukan waktu lomba resmi.</p>
+        <div class="form-grid dataset-controls">
+          <label>1. ID atlet<select id="athleteSelect"><option value="">Memuat atlet…</option></select></label>
+          <label>2. Rentang latihan<select id="windowSelect"><option value="4">4 minggu</option><option value="8">8 minggu</option><option value="12">12 minggu</option></select></label>
+          <label>3. Sampel aktivitas<select id="sampleSelect" disabled><option value="">Pilih atlet dahulu</option></select></label>
+        </div>
+        <div id="datasetDetail" class="dataset-detail muted">Pilih atlet untuk memuat sampel.</div>
+      </div>
+    </section>
+
+    <section class="view" id="view-report">
+      <div class="section-heading"><h2>Evaluasi model dan validasi</h2></div>
+      <p class="guide"><span><strong>MAE</strong> adalah rata-rata selisih prediksi dengan nilai acuan, dalam menit. Semakin kecil, semakin akurat.</span></p>
+      <div id="reportContent"><div class="panel muted">Memuat ringkasan eksperimen…</div></div>
+    </section>
+
+    <footer><span>RunReady, proyek akhir</span><span>Hasil model adalah estimasi, bukan jaminan performa lomba.</span></footer>
   </main>
-  <script src="/static/app.js?v=2"></script>
+  <dialog id="imageLightbox" class="image-lightbox" aria-labelledby="lightboxCaption">
+    <div class="lightbox-content">
+      <button class="lightbox-close" type="button" aria-label="Tutup gambar">×</button>
+      <img class="lightbox-image" alt="">
+      <p class="lightbox-caption" id="lightboxCaption"></p>
+    </div>
+  </dialog>
+  <script type="module" src="/static/app.js?v=7"></script>
 </body>
 </html>

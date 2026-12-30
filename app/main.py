@@ -18,6 +18,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="RunReady MVP", version="1.0.0", lifespan=lifespan)
 static_dir = Path(__file__).resolve().parent / "static"
 app.mount("/static", StaticFiles(directory=static_dir), name="static")
+figures_dir = Path(__file__).resolve().parents[1] / "reports" / "figures"
+app.mount("/figures", StaticFiles(directory=figures_dir), name="figures")
 app.include_router(router)
 
 

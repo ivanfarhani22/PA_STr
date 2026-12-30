@@ -1,0 +1,168 @@
+{
+  "split": {
+    "train_rows": 1730,
+    "train_athletes": 86,
+    "test_rows": 392,
+    "test_athletes": 21,
+    "target_note": "Target finish internal adalah label proxy, bukan hasil lomba terverifikasi."
+  },
+  "models": {
+    "lr": {
+      "train": {
+        "MAE": 3.9814710154132307,
+        "MAPE": 7.868689745002774,
+        "RMSE": 5.418658356916154,
+        "R2": 0.9774348247486214
+      },
+      "cv_oof": {
+        "MAE": 4.104052120539079,
+        "MAPE": 8.075864832670964,
+        "RMSE": 5.609723560730527,
+        "R2": 0.9758154454972923
+      },
+      "holdout": {
+        "MAE": 4.240474113614791,
+        "MAPE": 9.600588212368088,
+        "RMSE": 5.4479121032865825,
+        "R2": 0.953747136714619
+      }
+    },
+    "rf": {
+      "train": {
+        "MAE": 1.8731838696261012,
+        "MAPE": 3.721054098855076,
+        "RMSE": 2.7594400600951983,
+        "R2": 0.9941480972420318
+      },
+      "cv_oof": {
+        "MAE": 4.091649407106352,
+        "MAPE": 8.0037056971704,
+        "RMSE": 5.65605208967223,
+        "R2": 0.9754143343055612
+      },
+      "holdout": {
+        "MAE": 3.831355019619167,
+        "MAPE": 8.524426683026034,
+        "RMSE": 4.961633798646806,
+        "R2": 0.9616356492016319
+      }
+    },
+    "xgb": {
+      "train": {
+        "MAE": 3.034558404222361,
+        "MAPE": 5.922901999790916,
+        "RMSE": 4.218392067065456,
+        "R2": 0.9863243160901599
+      },
+      "cv_oof": {
+        "MAE": 3.9769495143619853,
+        "MAPE": 7.847456034587368,
+        "RMSE": 5.4706765551276835,
+        "R2": 0.9769995015301435
+      },
+      "holdout": {
+        "MAE": 3.8347655236010443,
+        "MAPE": 8.501271954860776,
+        "RMSE": 4.935314420182253,
+        "R2": 0.9620415831434576
+      }
+    },
+    "catboost": {
+      "train": {
+        "MAE": 3.3712398953647,
+        "MAPE": 6.592211396287693,
+        "RMSE": 4.657242738814905,
+        "R2": 0.9833308705384539
+      },
+      "cv_oof": {
+        "MAE": 4.018697575701051,
+        "MAPE": 7.907995197773412,
+        "RMSE": 5.512048243371392,
+        "R2": 0.9766503061287554
+      },
+      "holdout": {
+        "MAE": 3.794684559040764,
+        "MAPE": 8.479508791556182,
+        "RMSE": 4.809752456348548,
+        "R2": 0.9639484543555762
+      }
+    },
+    "ensemble": {
+      "train": {
+        "MAE": 3.4300619091332973,
+        "MAPE": 6.746869716008451,
+        "RMSE": 4.716149572521643,
+        "R2": 0.9829065269497188
+      },
+      "cv_oof": {
+        "MAE": 3.937461637223611,
+        "MAPE": 7.776808111334767,
+        "RMSE": 5.3846058103076215,
+        "R2": 0.9777175468517992
+      },
+      "holdout": {
+        "MAE": 3.9580658756176037,
+        "MAPE": 8.9544650873738,
+        "RMSE": 5.110692152680971,
+        "R2": 0.9592959257309892
+      },
+      "selected_combination": "stack_xgb_lr"
+    }
+  },
+  "ensemble_cv_candidates": {
+    "stack_xgb_lr": {
+      "MAE": 3.937461637223611,
+      "MAPE": 7.776808111334767,
+      "RMSE": 5.3846058103076215,
+      "R2": 0.9777175468517992
+    },
+    "stack_all_four": {
+      "MAE": 3.94141512583688,
+      "MAPE": 7.786883268819523,
+      "RMSE": 5.402478802422162,
+      "R2": 0.9775693781348714
+    }
+  },
+  "selected_ensemble": "stack_xgb_lr",
+  "readiness_calibration": {
+    "brier_score": 0.16997489864334253,
+    "reference_brier": 0.24333610995418575,
+    "brier_skill": 0.3014809899141371,
+    "test_rows": 392,
+    "test_athletes": 21,
+    "target_note": "Evaluasi COT terhadap label proxy holdout, bukan hasil lomba resmi.",
+    "table": [
+      {
+        "probability_bin": "(0.1, 0.25]",
+        "n": 392,
+        "predicted_probability": 0.15,
+        "observed_rate": 0.22
+      },
+      {
+        "probability_bin": "(0.25, 0.5]",
+        "n": 784,
+        "predicted_probability": 0.37,
+        "observed_rate": 0.38
+      },
+      {
+        "probability_bin": "(0.5, 0.75]",
+        "n": 392,
+        "predicted_probability": 0.69,
+        "observed_rate": 0.7
+      },
+      {
+        "probability_bin": "(0.75, 0.9]",
+        "n": 392,
+        "predicted_probability": 0.85,
+        "observed_rate": 0.86
+      },
+      {
+        "probability_bin": "(0.9, 1.0]",
+        "n": 392,
+        "predicted_probability": 0.96,
+        "observed_rate": 0.95
+      }
+    ]
+  },
+  "report_note": "Train dan holdout dinilai pada waktu finis; CV menggunakan OOF GroupKFold yang mengelompokkan seluruh aktivitas per athlete_id."
+}

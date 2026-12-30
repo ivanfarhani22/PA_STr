@@ -22,7 +22,19 @@ proyek-akhir/
 ├─ data/                     # raw/ dan processed/
 │  └─ external/              # dataset pembanding eksternal; tidak masuk training
 ├─ models/                   # final_model.pkl & residuals_rel.npy
-└─ app/                      # Kosong (disiapkan untuk FastAPI nanti)
+└─ app/                      # FastAPI dan dashboard RunReady
+   ├─ main.py                # Aplikasi API dan penyajian frontend
+   └─ static/
+      ├─ index.html          # Struktur tiga menu dashboard
+      ├─ style.css           # Seluruh gaya dashboard dalam satu stylesheet
+      ├─ app.js              # Entry point, navigasi, dan penghubung modul
+      └─ modules/
+         ├─ api.js           # Komunikasi dengan endpoint FastAPI
+         ├─ form.js          # Form latihan, fitur, contoh, dan CSV
+         ├─ results.js       # Hasil prediksi, model pembanding, dan aktual
+         ├─ dataset.js       # Simulasi sampel penelitian
+         ├─ reports.js       # Laporan eksperimen dan evaluasi
+         └─ utils.js         # Format angka, label model, dan tabel bersama
 ```
 
 ## Cara Menjalankan Pipeline & Pengujian
@@ -63,18 +75,50 @@ python -m jupyter nbconvert --to notebook --execute --inplace notebooks/04_model
 1. Pasang dependensi:
    ```bash
    python -m pip install -e .
-   python -m pip install fastapi uvicorn
    ```
-2. Jalankan aplikasi:
+2. Latih dan simpan bundel model (GroupKFold per atlet, ensemble dipilih dari MAE CV):
+   ```bash
+   python -m runready.pipelines.train_model_bundle
+   ```
+   Perintah ini membuat `artifacts/model_bundle.joblib` dan
+   `reports/model_metrics.json`. Model memprediksi pace lalu mengubahnya menjadi
+   waktu finis; metrik target Kaggle adalah performa terhadap label proxy.
+3. Jalankan aplikasi:
    ```bash
    python -m uvicorn app.main:app --reload
    ```
-3. Buka `http://127.0.0.1:8000`.
-4. API dokumentasi tersedia di `http://127.0.0.1:8000/docs`.
+4. Buka `http://127.0.0.1:8000`. Dashboard menyediakan prediksi uji lapangan,
+   simulasi sampel atlet dari `data/processed/features_split.csv`, dan laporan
+   eksperimen dari `reports/`.
+5. API dokumentasi tersedia di `http://127.0.0.1:8000/docs`.
 
-MVP menyimpan prediksi dan waktu finis aktual pada
-`data/field_predictions.sqlite3`. Hasil aktual dapat dicatat melalui form
-halaman utama atau endpoint `PATCH /api/predictions/{id}/actual`.
+Prediksi shadow lima model dan waktu finis aktual tersimpan di tabel
+`prediction_logs` pada `data/field_predictions.sqlite3`. Waktu aktual dicatat
+melalui `PATCH /api/actual/{log_id}`. Tabel lama `predictions` dipertahankan dan
+disalin secara idempoten ke log baru saat inisialisasi. Setelah bundel model
+tersedia, hitung ulang prediksi historis yang belum lengkap dengan:
+
+```bash
+python -m runready.pipelines.backfill_prediction_logs
+```
+
+Database alternatif dapat dipakai untuk pengujian dengan mengatur
+`RUNREADY_DB_PATH` atau memberikan argumen `--db` pada perintah backfill.
+
+### Struktur dan alur frontend
+
+Frontend memakai HTML, CSS, dan JavaScript ES modules bawaan browser; tidak ada
+framework atau proses build tambahan. `app.js` mengatur navigasi tiga menu dan
+menghubungkan modul sesuai tanggung jawabnya. `form.js` mengumpulkan latihan
+serta target menjadi payload yang dikirim lewat `api.js`; `results.js`
+menampilkan hasil dan menyimpan waktu aktual. Menu dataset menggunakan
+`dataset.js`, sedangkan laporan eksperimen dimuat oleh `reports.js`. Fungsi
+format dan tabel bersama berada di `utils.js`.
+
+Untuk menjalankan frontend, ikuti langkah **Menjalankan MVP Web** di atas:
+jalankan FastAPI melalui Uvicorn lalu buka alamat lokalnya di browser. FastAPI
+menyajikan `app/static/index.html` dan aset statis; modul JavaScript dimuat
+langsung oleh browser dari `app/static/modules/`.
 
 ## Data Eksternal
 Data Boston, NBK, dan UTMB berada di `data/external/` dan diperlakukan sebagai

@@ -143,12 +143,19 @@ def test_mvp_prediction_api_and_actual_finish():
     prediction = response.json()
     assert prediction["estimated_finish_time_min"] > 0
     assert 0 <= prediction["readiness_pct"] <= 100
+    assert set(prediction["all_models_comparison"]) == {
+        "lr", "rf", "xgb", "catboost", "ensemble"
+    }
+    assert prediction["main_prediction"]["estimated_finish_time_min"] > 0
 
     actual = client.patch(
-        f"/api/predictions/{prediction['id']}/actual",
-        json={"actual_finish_minutes": 145},
+        f"/api/actual/{prediction['id']}",
+        json={"actual_time_min": 145},
     )
     assert actual.status_code == 200
+    assert set(actual.json()["errors_min"]) == {
+        "lr", "rf", "xgb", "catboost", "ensemble"
+    }
 
 
 def test_mvp_trail_warning_and_csv_export():
@@ -187,6 +194,29 @@ def test_home_page_disables_cache():
 
     assert response.status_code == 200
     assert response.headers["cache-control"] == "no-store"
+
+
+def test_dataset_simulation_and_report_api():
+    from fastapi.testclient import TestClient
+    from app.main import app
+
+    client = TestClient(app)
+    athletes = client.get("/api/dataset/athletes")
+    assert athletes.status_code == 200
+    assert "ATH001" in athletes.json()
+
+    samples = client.get("/api/dataset/athletes/ATH001/samples?weeks=8")
+    assert samples.status_code == 200
+    sample = samples.json()["samples"][0]
+    assert set(sample["predictions"]) == {"lr", "rf", "xgb", "catboost", "ensemble"}
+    assert sample["actual_time_min"] > 0
+    assert set(sample["errors_min"]) == {"lr", "rf", "xgb", "catboost", "ensemble"}
+
+    report = client.get("/api/reports")
+    assert report.status_code == 200
+    assert report.json()["preprocessing"]["labeled_athletes"] == 107
+    assert report.json()["field_logs"]
+    assert any(log["actual_time_min"] == 145 for log in report.json()["field_logs"])
 
 
 def test_strava_normalization_and_proxy_labels():

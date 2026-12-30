@@ -15,6 +15,7 @@ class DataPaths:
     processed_dir: Path = BASE_DIR / "data" / "processed"
     external_dir: Path = BASE_DIR / "data" / "external"
     models_dir: Path = BASE_DIR / "models"
+    artifacts_dir: Path = BASE_DIR / "artifacts"
     reports_dir: Path = BASE_DIR / "reports"
     figures_dir: Path = BASE_DIR / "reports" / "figures"
 
@@ -34,6 +35,7 @@ class DataPaths:
     model_comparison: Path = BASE_DIR / "reports" / "model_comparison.csv"
 
     final_model: Path = BASE_DIR / "models" / "final_model.pkl"
+    model_bundle: Path = BASE_DIR / "artifacts" / "model_bundle.joblib"
     residuals_rel: Path = BASE_DIR / "models" / "residuals_rel.npy"
 
 
