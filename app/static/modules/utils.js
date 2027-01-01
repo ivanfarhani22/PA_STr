@@ -50,6 +50,24 @@ export function displayModelName(name) {
   return names[key] || String(name);
 }
 
+export function formatTime(minutes) {
+  if (minutes === null || minutes === undefined || minutes === "" || Number.isNaN(Number(minutes))) {
+    return "—";
+  }
+  const num = Number(minutes);
+  if (!Number.isFinite(num)) return "—";
+
+  const isNegative = num < 0;
+  const totalSeconds = Math.round(Math.abs(num) * 60);
+  const hours = Math.floor(totalSeconds / 3600);
+  const remainder = totalSeconds % 3600;
+  const wholeMinutes = Math.floor(remainder / 60);
+  const seconds = remainder % 60;
+
+  const formatted = `${String(hours).padStart(2, "0")}:${String(wholeMinutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  return isNegative ? `-${formatted}` : formatted;
+}
+
 export function comparisonTable(predictions, errors = null, actual = null) {
   const showErrorRatio = errors != null && actual != null;
   const actualValue = Number(actual);
@@ -57,9 +75,9 @@ export function comparisonTable(predictions, errors = null, actual = null) {
     <thead><tr><th>Model</th><th>Prediksi (menit)</th>${actual == null ? "" : "<th>Aktual / proxy</th>"}${errors ? "<th>Selisih (menit)</th>" : ""}${showErrorRatio ? "<th>Error Ratio (%)</th>" : ""}</tr></thead>
     <tbody>${MODEL_NAMES.map((name) => `<tr>
       <td>${MODEL_LABELS[name]}</td>
-      <td>${formatNumber(predictions?.[name])}</td>
-      ${actual == null ? "" : `<td>${formatNumber(actual)}</td>`}
-      ${errors ? `<td>${formatNumber(errors[name])}</td>` : ""}
+      <td>${formatNumber(predictions?.[name])} menit <span class="muted">(${formatTime(predictions?.[name])})</span></td>
+      ${actual == null ? "" : `<td>${formatNumber(actual)} menit <span class="muted">(${formatTime(actual)})</span></td>`}
+      ${errors ? `<td>${formatNumber(errors[name])} menit <span class="muted">(${formatTime(errors[name])})</span></td>` : ""}
       ${showErrorRatio ? `<td>${formatPercent(actualValue > 0 ? Math.abs(Number(predictions?.[name]) - actualValue) / actualValue * 100 : null)}</td>` : ""}
     </tr>`).join("")}</tbody>
   </table></div>`;
