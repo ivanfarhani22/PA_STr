@@ -83,14 +83,21 @@ python -m jupyter nbconvert --to notebook --execute --inplace notebooks/04_model
    Perintah ini membuat `artifacts/model_bundle.joblib` dan
    `reports/model_metrics.json`. Model memprediksi pace lalu mengubahnya menjadi
    waktu finis; metrik target Kaggle adalah performa terhadap label proxy.
-3. Jalankan aplikasi:
+3. Pasang dependensi frontend dan kompilasi CSS Tailwind:
+   ```bash
+   npm install
+   npm run build:css
+   ```
+   Jalankan `npm run watch:css` saat mengembangkan CSS agar perubahan
+   dikompilasi otomatis.
+4. Jalankan aplikasi:
    ```bash
    python -m uvicorn app.main:app --reload
    ```
-4. Buka `http://127.0.0.1:8000`. Dashboard menyediakan prediksi uji lapangan,
+5. Buka `http://127.0.0.1:8000`. Dashboard menyediakan prediksi uji lapangan,
    simulasi sampel atlet dari `data/processed/features_split.csv`, dan laporan
    eksperimen dari `reports/`.
-5. API dokumentasi tersedia di `http://127.0.0.1:8000/docs`.
+6. API dokumentasi tersedia di `http://127.0.0.1:8000/docs`.
 
 Prediksi shadow lima model dan waktu finis aktual tersimpan di tabel
 `prediction_logs` pada `data/field_predictions.sqlite3`. Waktu aktual dicatat
